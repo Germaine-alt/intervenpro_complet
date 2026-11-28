@@ -1,0 +1,272 @@
+<!-- EN-TÊTE -->
+<div class="page-head">
+  <div>
+    <h1>Paiements</h1>
+    <p>Consultez et suivez tous les règlements reçus de vos clients.</p>
+  </div>
+
+  <button type="button" class="btn-dark" (click)="ouvrirModalPaiement()">
+    + Enregistrer un paiement
+  </button>
+</div>
+
+<!-- 4 CARTES KPI -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <span class="kpi-icon blue">💰</span>
+    <strong>{{ formatFcfa(totalEncaisse()) }}</strong>
+    <span>Total encaissé</span>
+  </div>
+
+  <div class="kpi-card">
+    <span class="kpi-icon indigo">🧾</span>
+    <strong>{{ paiements().length }}</strong>
+    <span>Nombre de paiements</span>
+  </div>
+
+  <div class="kpi-card">
+    <span class="kpi-icon green">📈</span>
+    <strong>{{ formatFcfa(encaissementsMois()) }}</strong>
+    <span>Encaissements du mois</span>
+  </div>
+
+  <div class="kpi-card">
+    <span class="kpi-icon sky">📱</span>
+    <strong>{{ formatFcfa(totalMobileMoney()) }}</strong>
+    <span>Mobile Money</span>
+  </div>
+</div>
+
+<!-- GRILLE PRINCIPALE : TABLEAU + TIROIR DÉTAIL DROITE -->
+<div class="payments-layout" [class.has-detail]="!!selectedPaiement()">
+  <div class="left-panel">
+    <!-- BARRE DE FILTRES -->
+    <div class="filters-bar">
+      <select
+        class="filter-select"
+        [value]="periodeFilter()"
+        (change)="periodeFilter.set($any($event.target).value)"
+      >
+        <option value="tout">Période : Toutes</option>
+        <option value="ce_mois">Période : Ce mois</option>
+      </select>
+
+      <select
+        class="filter-select"
+        [value]="clientFilter()"
+        (change)="clientFilter.set($any($event.target).value)"
+      >
+        <option value="">Client : Tous</option>
+        @for (c of clients(); track c.id) {
+          <option [value]="c.id">{{ c.nom }}</option>
+        }
+      </select>
+
+      <select
+        class="filter-select"
+        [value]="modeFilter()"
+        (change)="modeFilter.set($any($event.target).value)"
+      >
+        <option value="">Mode de paiement : Tous</option>
+        <option value="mobile_money">Mobile Money</option>
+        <option value="virement">Virement</option>
+        <option value="especes">Espèces</option>
+        <option value="cheque">Chèque</option>
+      </select>
+
+      <div class="search-box">
+        <span>🔍</span>
+        <input
+          type="text"
+          placeholder="Rechercher une référence..."
+          [value]="searchFilter()"
+          (input)="searchFilter.set($any($event.target).value)"
+        />
+      </div>
+
+      <select
+        class="filter-select"
+        [value]="factureFilter()"
+        (change)="factureFilter.set($any($event.target).value)"
+      >
+        <option value="">Facture : Toutes</option>
+        @for (f of factures(); track f.id) {
+          @if (f.numero) {
+            <option [value]="f.id">{{ f.numero }}</option>
+          }
+        }
+      </select>
+    </div>
+
+    <!-- TABLEAU DES PAIEMENTS -->
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>RÉFÉRENCE</th>
+              <th>DATE</th>
+              <th>CLIENT</th>
+              <th>FACTURE ASSOCIÉE</th>
+              <th>MONTANT (FCFA)</th>
+              <th>MODE DE PAIEMENT</th>
+              <th>RÉF. TRANSACTION</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (isLoading()) {
+              <tr><td colspan="8" class="empty-cell">Chargement des paiements...</td></tr>
+            } @else if (paiementsFiltres().length === 0) {
+              <tr><td colspan="8" class="empty-cell">Aucun paiement enregistré.</td></tr>
+            } @else {
+              @for (p of paiementsFiltres(); track p.id) {
+                <tr
+                  class="clickable-row"
+                  [class.selected]="selectedPaiement()?.id === p.id"
+                  (click)="selectedPaiement.set(p)"
+                >
+                  <td><strong>{{ formatRefPaiement(p) }}</strong></td>
+                  <td>{{ formatDate(p.date_paiement) }}</td>
+                  <td><strong>{{ getClientNomParFacture(p.facture) }}</strong></td>
+                  <td>{{ getFactureNumero(p.facture) }}</td>
+                  <td><strong>{{ formatNombre(p.montant) }}</strong></td>
+                  <td>
+                    <span class="mode-badge" [class]="'mode-' + p.mode">
+                      {{ modeLabel(p.mode) }}
+                    </span>
+                  </td>
+                  <td class="muted">{{ p.reference || '—' }}</td>
+                  <td>
+                    <button
+                      type="button"
+                      class="eye-btn"
+                      (click)="selectedPaiement.set(p); $event.stopPropagation()"
+                      title="Voir le reçu"
+                    >
+                      👁️
+                    </button>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANNEAU LATÉRAL DROIT : DÉTAIL DU PAIEMENT -->
+  @if (selectedPaiement()) {
+    @let p = selectedPaiement()!;
+    @let cl = getClientParFacture(p.facture);
+    @let fac = getFacture(p.facture);
+
+    <aside class="detail-drawer">
+      <div class="drawer-header">
+        <h3>Détail du paiement</h3>
+        <button type="button" class="close-btn" (click)="selectedPaiement.set(null)">×</button>
+      </div>
+
+      <div class="drawer-section">
+        <h4>Informations du paiement</h4>
+        <div class="kv-row"><span>Référence :</span><strong>{{ formatRefPaiement(p) }}</strong></div>
+        <div class="kv-row"><span>Date :</span><strong>{{ formatDate(p.date_paiement) }}</strong></div>
+        <div class="kv-row"><span>Montant :</span><strong>{{ formatFcfa(p.montant) }}</strong></div>
+        <div class="kv-row"><span>Mode :</span><strong>{{ modeLabel(p.mode) }}</strong></div>
+        <div class="kv-row"><span>Réf. transaction :</span><strong>{{ p.reference || '—' }}</strong></div>
+      </div>
+
+      <div class="drawer-section">
+        <h4>Informations du client</h4>
+        <div class="kv-row"><span>Nom :</span><strong>{{ cl?.nom || 'Client' }}</strong></div>
+        <div class="kv-row"><span>Téléphone :</span><strong>{{ cl?.telephone || '—' }}</strong></div>
+      </div>
+
+      <div class="drawer-section">
+        <h4>Facture concernée</h4>
+        <div class="kv-row"><span>N° facture :</span><strong>{{ getFactureNumero(p.facture) }}</strong></div>
+        <div class="kv-row"><span>Montant :</span><strong>{{ formatFcfa(fac?.montant_total || p.montant) }}</strong></div>
+      </div>
+
+      <button type="button" class="btn-blue-full" (click)="telechargerRecuPdf(p)">
+        ⬇ Télécharger le reçu PDF
+      </button>
+
+      <!-- Aperçu carte Reçu de paiement avec tampon PAYÉ -->
+      <div class="receipt-preview">
+        <div class="receipt-brand">🔧 IntervenPro</div>
+        <div class="receipt-title">Reçu de paiement</div>
+        <div class="receipt-line">Référence : <strong>{{ formatRefPaiement(p) }}</strong></div>
+        <div class="receipt-line">Montant : <strong>{{ formatFcfa(p.montant) }}</strong></div>
+        <div class="receipt-line">Date : {{ formatDate(p.date_paiement) }}</div>
+        <span class="paid-stamp">PAYÉ</span>
+      </div>
+    </aside>
+  }
+</div>
+
+<!-- MODALE ENREGISTRER UN PAIEMENT -->
+@if (showModal()) {
+  <div class="modal-backdrop" (click)="showModal.set(false)">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Enregistrer un paiement</h2>
+        <button type="button" class="close-btn" (click)="showModal.set(false)">×</button>
+      </div>
+
+      <form [formGroup]="paiementForm" (ngSubmit)="enregistrerPaiement()">
+        <div class="form-group">
+          <label>Facture à régler *</label>
+          <select
+            formControlName="facture"
+            (change)="onFactureSelectChange(+$any($event.target).value)"
+          >
+            <option [value]="0" disabled>-- Sélectionner une facture impayée --</option>
+            @for (f of facturesPayables(); track f.id) {
+              <option [value]="f.id">
+                {{ f.numero }} — {{ getClientNomParFacture(f.id) }} (Reste : {{ formatFcfa(f.montant_total - f.montant_paye) }})
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Montant encaissé (FCFA) *</label>
+            <input type="number" formControlName="montant" min="1" />
+          </div>
+
+          <div class="form-group">
+            <label>Mode de paiement *</label>
+            <select formControlName="mode">
+              <option value="mobile_money">Mobile Money (TMoney / Flooz)</option>
+              <option value="especes">Espèces</option>
+              <option value="virement">Virement bancaire</option>
+              <option value="cheque">Chèque</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date de paiement *</label>
+            <input type="date" formControlName="date_paiement" />
+          </div>
+
+          <div class="form-group">
+            <label>Référence transaction</label>
+            <input type="text" formControlName="reference" placeholder="Ex: MM-789456123" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" (click)="showModal.set(false)">Annuler</button>
+          <button type="submit" class="btn-dark" [disabled]="isSaving()">
+            {{ isSaving() ? 'Enregistrement...' : 'Valider le paiement' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

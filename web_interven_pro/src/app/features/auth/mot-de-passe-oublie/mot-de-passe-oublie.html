@@ -1,0 +1,87 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h1>Mot de passe oublié</h1>
+      @if (step() === 1) {
+        <p>Entrez votre téléphone ou e-mail pour recevoir un code à 6 chiffres</p>
+      } @else {
+        <p>Saisissez le code reçu pour <strong>{{ demandeForm.controls.identifiant.value }}</strong></p>
+      }
+    </div>
+
+    @if (step() === 1) {
+      <form [formGroup]="demandeForm" (ngSubmit)="onDemanderCode()">
+        <div class="form-group">
+          <label for="identifiant">Téléphone ou adresse e-mail *</label>
+          <input
+            id="identifiant"
+            type="text"
+            formControlName="identifiant"
+            placeholder="Ex: 90123456 ou contact@entreprise.tg"
+          />
+          @if (demandeForm.controls.identifiant.touched && demandeForm.controls.identifiant.invalid) {
+            <small class="field-error">L'identifiant est obligatoire.</small>
+          }
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="isLoading()">
+          {{ isLoading() ? 'Envoi en cours...' : 'Recevoir le code' }}
+        </button>
+      </form>
+    } @else {
+      <form [formGroup]="resetForm" (ngSubmit)="onReinitialiser()">
+        <div class="form-group">
+          <label for="code">Code de vérification (6 chiffres) *</label>
+          <input
+            id="code"
+            type="text"
+            maxlength="6"
+            formControlName="code"
+            placeholder="Ex: 123456"
+            style="letter-spacing: 0.25rem; font-weight: 700; text-align: center;"
+          />
+          @if (resetForm.controls.code.touched && resetForm.controls.code.invalid) {
+            <small class="field-error">Le code doit contenir exactement 6 chiffres.</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="nouveau_password">Nouveau mot de passe (8 car. min) *</label>
+          <input
+            id="nouveau_password"
+            type="password"
+            formControlName="nouveau_password"
+            placeholder="••••••••"
+          />
+          @if (resetForm.controls.nouveau_password.touched && resetForm.controls.nouveau_password.invalid) {
+            <small class="field-error">Minimum 8 caractères requis.</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="confirm_password">Confirmer le nouveau mot de passe *</label>
+          <input
+            id="confirm_password"
+            type="password"
+            formControlName="confirm_password"
+            placeholder="••••••••"
+          />
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="isLoading()">
+          {{ isLoading() ? 'Validation...' : 'Réinitialiser le mot de passe' }}
+        </button>
+
+        <div style="text-align: center; margin-top: 0.85rem;">
+          <button type="button" class="link-btn" (click)="step.set(1)">
+            ← Modifier l'identifiant ou renvoyer un code
+          </button>
+        </div>
+      </form>
+    }
+
+    <div class="auth-footer">
+      <p><a routerLink="/login">← Retour à la connexion</a></p>
+    </div>
+  </div>
+</div>

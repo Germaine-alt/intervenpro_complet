@@ -1,0 +1,189 @@
+<div class="page-head">
+  <div>
+    <h1>Planning</h1>
+    <p>Semaine du {{ periodeLabel() }}</p>
+  </div>
+</div>
+
+<!-- BARRE D'OUTILS CALENDRIER -->
+<div class="calendar-toolbar">
+  <div class="toolbar-left">
+    <div class="segmented-control">
+      <button type="button" [class.active]="vue() === 'jour'" (click)="changerVue('jour')">
+        Jour
+      </button>
+      <button type="button" [class.active]="vue() === 'semaine'" (click)="changerVue('semaine')">
+        Semaine
+      </button>
+    </div>
+
+    <div class="nav-date">
+      <button type="button" class="icon-btn" (click)="naviguer(-1)">‹</button>
+      <span class="period-pill">{{ periodeLabel() }}</span>
+      <button type="button" class="icon-btn" (click)="naviguer(1)">›</button>
+    </div>
+
+    <button type="button" class="today-link" (click)="allerAujourdhui()">Aujourd'hui</button>
+  </div>
+
+  <div class="toolbar-right">
+    <select
+      class="tech-select"
+      [value]="technicienFilter()"
+      (change)="technicienFilter.set($any($event.target).value); chargerPlanning()"
+    >
+      <option value="">🟢 Tous techniciens</option>
+      @for (t of techniciens(); track t.id) {
+        <option [value]="t.id">{{ t.prenom }} {{ t.nom }}</option>
+      }
+    </select>
+
+    <button type="button" class="btn-dark" (click)="ouvrirPlanification()">+ Planifier</button>
+  </div>
+</div>
+
+<!-- LÉGENDE DES STATUTS -->
+<div class="legend-bar">
+  <span class="leg-pill planifiee">Planifiée</span>
+  <span class="leg-pill encours">En cours</span>
+  <span class="leg-pill terminee">Terminée</span>
+  <span class="leg-pill urgent">Urgente / retard</span>
+</div>
+
+<!-- GRILLE CALENDRIER -->
+<div class="calendar-card">
+  <!-- En-tête des colonnes (GMT + Jours) -->
+  <div
+    class="calendar-header"
+    [style.grid-template-columns]="'64px repeat(' + colonnesJours().length + ', 1fr)'"
+  >
+    <div class="gmt-cell">GMT</div>
+    @for (col of colonnesJours(); track col.dateIso) {
+      <div class="day-header" [class.today]="col.isToday">
+        {{ col.label }}
+        @if (col.isToday) {
+          <span>• Aujourd'hui</span>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Corps horaire -->
+  <div
+    class="calendar-body"
+    [style.grid-template-columns]="'64px repeat(' + colonnesJours().length + ', 1fr)'"
+  >
+    <!-- Colonne des heures -->
+    <div class="hours-col">
+      @for (h of heuresGrille; track h) {
+        <div class="hour-label">{{ h }}</div>
+      }
+    </div>
+
+    <!-- Colonnes des jours -->
+    @for (col of colonnesJours(); track col.dateIso) {
+      <div
+        class="day-col"
+        [class.today-col]="col.isToday"
+        (dblclick)="ouvrirPlanification(col.dateIso)"
+        title="Double-cliquez pour planifier une intervention ce jour"
+      >
+        @for (h of heuresGrille; track h) {
+          <div class="hour-slot"></div>
+        }
+
+        <!-- Cartes d'intervention positionnées à l'heure prévue -->
+        @for (inv of getInterventionsDuJour(col.dateIso); track inv.id) {
+          <a
+            [routerLink]="['/interventions', inv.id]"
+            class="event-card"
+            [class]="getCardTheme(inv)"
+            [style.top.%]="getTopPercent(inv.date_prevue)"
+            [style.min-height.px]="getHeightPx(inv.duree_prevue_min)"
+          >
+            <strong>{{ getServiceNom(inv.service) }} — {{ getClientNom(inv.client) }}</strong>
+            <span>{{ formatHeure(inv.date_prevue) }} • {{ getTechnicienPrenom(inv.technicien) }}</span>
+          </a>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+<!-- MODALE PLANIFICATION RAPIDE -->
+@if (showPlanModal()) {
+  <div class="modal-backdrop" (click)="showPlanModal.set(false)">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Planifier une intervention</h2>
+        <button type="button" class="close-btn" (click)="showPlanModal.set(false)">×</button>
+      </div>
+
+      <form [formGroup]="planForm" (ngSubmit)="sauvegarderPlanification()">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Client *</label>
+            <select formControlName="client">
+              <option [value]="0" disabled>-- Sélectionner --</option>
+              @for (c of clients(); track c.id) {
+                <option [value]="c.id">{{ c.nom }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Technicien *</label>
+            <select formControlName="technicien">
+              <option [value]="0" disabled>-- Sélectionner --</option>
+              @for (t of techniciens(); track t.id) {
+                <option [value]="t.id">{{ t.prenom }} {{ t.nom }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date et heure prévues *</label>
+            <input type="datetime-local" formControlName="date_prevue" />
+          </div>
+
+          <div class="form-group">
+            <label>Priorité</label>
+            <select formControlName="priorite">
+              <option value="normale">Normale</option>
+              <option value="urgente">Urgente</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Service (Catalogue)</label>
+            <select formControlName="service">
+              <option [value]="0">-- Prestation libre --</option>
+              @for (s of services(); track s.id) {
+                <option [value]="s.id">{{ s.nom }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Durée estimée (minutes)</label>
+            <input type="number" formControlName="duree_prevue_min" step="30" min="30" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Description du travail *</label>
+          <textarea formControlName="description_probleme" rows="2" placeholder="Détails..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" (click)="showPlanModal.set(false)">Annuler</button>
+          <button type="submit" class="btn-dark" [disabled]="isSaving()">Planifier</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

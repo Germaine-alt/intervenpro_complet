@@ -1,0 +1,299 @@
+<div class="page-head">
+  <h1>Paramètres de l'entreprise</h1>
+  <p>Configurez les informations de votre entreprise.</p>
+</div>
+
+<!-- 3 ONGLETS SUPÉRIEURS -->
+<div class="tabs-bar">
+  <button
+    type="button"
+    class="tab-btn"
+    [class.active]="activeTab() === 'entreprise'"
+    (click)="activeTab.set('entreprise')"
+  >
+    🏢 Entreprise
+  </button>
+
+  <button
+    type="button"
+    class="tab-btn"
+    [class.active]="activeTab() === 'equipe'"
+    (click)="activeTab.set('equipe')"
+  >
+    👥 Équipe & Comptes
+  </button>
+
+  <button
+    type="button"
+    class="tab-btn"
+    [class.active]="activeTab() === 'abonnement'"
+    (click)="activeTab.set('abonnement')"
+  >
+    💳 Abonnement
+  </button>
+</div>
+
+<!-- CONTENU DE L'ONGLET ACTIF -->
+<div class="settings-card">
+  <!-- ONGLET 1 : ENTREPRISE -->
+  @if (activeTab() === 'entreprise') {
+    <form [formGroup]="entrepriseForm" (ngSubmit)="enregistrerEntreprise()">
+      <div class="entreprise-grid">
+        <!-- Colonne gauche : Logo -->
+        <div class="logo-col">
+          <label class="field-label">Logo de l'entreprise</label>
+          <div class="logo-box" (click)="logoInput.click()" title="Cliquez pour changer le logo">
+            @if (logoPreviewUrl()) {
+              <img [src]="logoPreviewUrl()" alt="Logo entreprise" />
+            } @else {
+              <div class="logo-placeholder">
+                <span>❄️</span>
+                <strong>{{ entrepriseForm.controls.nom.value || 'Votre Logo' }}</strong>
+                <small>Cliquez pour importer</small>
+              </div>
+            }
+          </div>
+          <input
+            #logoInput
+            type="file"
+            accept="image/*"
+            style="display: none"
+            (change)="onLogoSelected($event)"
+          />
+          <button type="button" class="btn-link-sm" (click)="logoInput.click()">
+            Changer le logo
+          </button>
+        </div>
+
+        <!-- Colonne droite : Champs principaux -->
+        <div class="fields-col">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Nom de l'entreprise *</label>
+              <input type="text" formControlName="nom" />
+            </div>
+
+            <div class="form-group">
+              <label>Adresse</label>
+              <input type="text" formControlName="adresse" placeholder="Ex: 123, Avenue de l'Indépendance" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Téléphone *</label>
+              <input type="tel" formControlName="telephone" />
+            </div>
+
+            <div class="form-group">
+              <label>Ville *</label>
+              <select formControlName="ville">
+                @for (v of villesTogo; track v) {
+                  <option [value]="v">{{ v }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>E-mail</label>
+              <input type="email" formControlName="email" />
+            </div>
+
+            <div class="form-group">
+              <label>Numéro fiscal (NIF)</label>
+              <input type="text" formControlName="numero_fiscal" placeholder="Ex: TG-LM-2026-12345" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mentions légales & Conditions -->
+      <div class="form-row-2" style="margin-top: 1.25rem;">
+        <div class="form-group">
+          <label>Mentions légales (à afficher sur les factures)</label>
+          <textarea
+            formControlName="mentions_facture"
+            rows="3"
+            placeholder="Ex: Spécialiste en climatisation et froid au Togo. Merci pour votre confiance."
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Conditions de prestation</label>
+          <textarea
+            formControlName="conditions_prestation"
+            rows="3"
+            placeholder="Ex: Nos prestations sont soumises à nos conditions générales de vente."
+          ></textarea>
+        </div>
+      </div>
+
+      <div style="margin-top: 1rem;">
+        <button type="submit" class="btn-dark" [disabled]="isSaving()">
+          💾 {{ isSaving() ? 'Enregistrement...' : 'Enregistrer les modifications' }}
+        </button>
+      </div>
+    </form>
+  }
+
+  <!-- ONGLET 2 : ÉQUIPE & COMPTES -->
+  @if (activeTab() === 'equipe') {
+    <div class="tab-header">
+      <div>
+        <h3>Utilisateurs de l'entreprise ({{ utilisateurs().length }})</h3>
+        <p class="sub-text">Gérez les accès de votre secrétariat et de vos techniciens terrain.</p>
+      </div>
+      <button type="button" class="btn-dark" (click)="ouvrirAjoutMembre()">
+        + Ajouter un membre
+      </button>
+    </div>
+
+    @if (tempPasswordInfo()) {
+      <div class="temp-banner">
+        <div>
+          <strong>Mot de passe temporaire pour {{ tempPasswordInfo()!.nom }} :</strong>
+          <code>{{ tempPasswordInfo()!.mdp }}</code>
+        </div>
+        <button type="button" (click)="tempPasswordInfo.set(null)">Fermer</button>
+      </div>
+    }
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>NOM & PRÉNOM</th>
+            <th>RÔLE</th>
+            <th>IDENTIFIANT</th>
+            <th>TÉLÉPHONE</th>
+            <th>STATUT</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of utilisateurs(); track u.id) {
+            <tr>
+              <td><strong>{{ u.prenom }} {{ u.nom }}</strong></td>
+              <td>
+                <span class="role-badge" [class]="'role-' + u.role">
+                  {{ roleLabel(u.role) }}
+                </span>
+              </td>
+              <td>{{ u.identifiant }}</td>
+              <td>{{ u.telephone || '—' }}</td>
+              <td>
+                <span class="stat-pill" [class.off]="!u.is_active">
+                  {{ u.is_active ? 'Actif' : 'Désactivé' }}
+                </span>
+              </td>
+              <td class="actions-cell">
+                @if (u.role !== 'gerant') {
+                  <button type="button" (click)="reinitialiserMdp(u)" title="Réinitialiser mot de passe">
+                    🔑
+                  </button>
+                  <button type="button" (click)="basculerStatutUtilisateur(u)">
+                    {{ u.is_active ? 'Désactiver' : 'Activer' }}
+                  </button>
+                } @else {
+                  <span class="muted">Administrateur</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- ONGLET 3 : ABONNEMENT -->
+  @if (activeTab() === 'abonnement') {
+    <div class="abo-box">
+      <div class="abo-status-row">
+        <div>
+          <small>Statut actuel de votre compte</small>
+          <h3>{{ statutAbonnementLabel() }}</h3>
+        </div>
+        <span class="abo-badge" [class]="'st-' + (entreprise()?.statut || 'essai')">
+          {{ (entreprise()?.statut || 'essai').toUpperCase() }}
+        </span>
+      </div>
+
+      <div class="abo-details">
+        @if (entreprise()?.statut === 'essai') {
+          <p>
+            Votre période d'essai gratuit est valable jusqu'au
+            <strong>{{ formatDate(entreprise()?.date_fin_essai) }}</strong>.
+          </p>
+        } @else if (entreprise()?.date_fin_abonnement) {
+          <p>
+            Votre abonnement est valable jusqu'au
+            <strong>{{ formatDate(entreprise()?.date_fin_abonnement) }}</strong>.
+          </p>
+        }
+        <p class="sub-text">
+          Accès illimité : clients, équipements, interventions, devis, factures PDF et application mobile technicien.
+        </p>
+      </div>
+
+      <button type="button" class="btn-dark" (click)="demanderRenouvellement()">
+        Souscrire / Renouveler l'abonnement
+      </button>
+    </div>
+  }
+</div>
+
+<!-- MODALE CRÉATION SECRÉTAIRE / TECHNICIEN -->
+@if (showUserModal()) {
+  <div class="modal-backdrop" (click)="showUserModal.set(false)">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Nouveau compte utilisateur</h2>
+        <button type="button" class="close-btn" (click)="showUserModal.set(false)">×</button>
+      </div>
+
+      <form [formGroup]="userForm" (ngSubmit)="creerMembre()">
+        <div class="form-group">
+          <label>Rôle dans l'entreprise *</label>
+          <select formControlName="role">
+            <option value="secretaire">Secrétaire (Back-office web)</option>
+            <option value="technicien">Technicien (Application mobile)</option>
+          </select>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Nom *</label>
+            <input type="text" formControlName="nom" />
+          </div>
+          <div class="form-group">
+            <label>Prénom</label>
+            <input type="text" formControlName="prenom" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Téléphone *</label>
+            <input type="tel" formControlName="telephone" />
+          </div>
+          <div class="form-group">
+            <label>Identifiant de connexion *</label>
+            <input type="text" formControlName="identifiant" placeholder="Téléphone ou e-mail" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Mot de passe initial (8 caractères minimum) *</label>
+          <input type="password" formControlName="password" placeholder="••••••••" />
+        </div>
+
+                <div class="modal-footer">
+          <button type="button" class="btn-outline" (click)="showUserModal.set(false)">Annuler</button>
+          <button type="submit" class="btn-dark" [disabled]="isSaving()">Créer le compte</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

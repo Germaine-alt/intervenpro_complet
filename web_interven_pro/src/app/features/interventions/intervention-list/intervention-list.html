@@ -1,0 +1,282 @@
+<div class="page-head">
+  <div>
+    <h1>Interventions</h1>
+    <p>{{ totalCount() }} interventions au total — {{ prevuesAujourdhuiCount() }} prévues aujourd'hui</p>
+  </div>
+</div>
+
+<!-- BARRE DE FILTRES -->
+<div class="filters-bar">
+  <div class="search-box">
+    <span>🔍</span>
+    <input
+      type="text"
+      placeholder="Rechercher par client ou référence..."
+      [value]="searchFilter()"
+      (input)="searchFilter.set($any($event.target).value); chargerInterventions()"
+    />
+  </div>
+
+  <input
+    type="date"
+    class="filter-control"
+    [value]="dateFilter()"
+    (change)="dateFilter.set($any($event.target).value); chargerInterventions()"
+    title="Filtrer par date"
+  />
+
+  <select
+    class="filter-control"
+    [value]="technicienFilter()"
+    (change)="technicienFilter.set($any($event.target).value); chargerInterventions()"
+  >
+    <option value="">Technicien : Tous</option>
+    @for (t of techniciens(); track t.id) {
+      <option [value]="t.id">{{ t.prenom }} {{ t.nom }}</option>
+    }
+  </select>
+
+  <select
+    class="filter-control"
+    [value]="statutFilter()"
+    (change)="statutFilter.set($any($event.target).value); chargerInterventions()"
+  >
+    <option value="">Statut : Tous</option>
+    <option value="nouvelle">Nouvelle</option>
+    <option value="planifiee">Planifiée</option>
+    <option value="en_cours">En cours</option>
+    <option value="terminee">Terminée</option>
+    <option value="validee">Validée</option>
+    <option value="annulee">Annulée</option>
+  </select>
+
+  <button
+    type="button"
+    class="btn-urgent"
+    [class.active]="urgentesOnly()"
+    (click)="toggleUrgentes()"
+  >
+    ⏰ Urgentes ({{ urgentesCount() }})
+  </button>
+
+  <a routerLink="/interventions/nouvelle" class="btn-dark">
+    + Nouvelle intervention
+  </a>
+
+</div>
+
+<!-- TABLEAU DES INTERVENTIONS -->
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>RÉFÉRENCE</th>
+          <th>CLIENT</th>
+          <th>SERVICE</th>
+          <th>TECHNICIEN</th>
+          <th>DATE</th>
+          <th>PRIORITÉ</th>
+          <th>STATUT</th>
+          <th>ACTIONS</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (isLoading()) {
+          <tr><td colspan="8" class="empty-cell">Chargement des interventions...</td></tr>
+        } @else if (interventions().length === 0) {
+          <tr>
+            <td colspan="8" class="empty-cell">
+              Aucune intervention trouvée.
+              @if (searchFilter() || dateFilter() || technicienFilter() || statutFilter() || urgentesOnly()) {
+                <button type="button" class="link-btn" (click)="resetFilters()">Réinitialiser les filtres</button>
+              }
+            </td>
+          </tr>
+        } @else {
+          @for (inv of interventions(); track inv.id) {
+            @let cl = getClient(inv.client);
+            <tr>
+              <td><strong class="ref-code">{{ inv.numero }}</strong></td>
+              <td>
+                <div class="client-cell">
+                  <strong>{{ cl?.nom || 'Client #' + inv.client }}</strong>
+                  @if (cl?.telephone) {
+                    <small>{{ cl!.telephone }}</small>
+                  }
+                </div>
+              </td>
+              <td>{{ getServiceNom(inv.service) }}</td>
+              <td>{{ getTechnicienNom(inv.technicien) }}</td>
+              <td>{{ formatDate(inv.date_prevue) }}</td>
+              <td>
+                <span class="prio-badge" [class.urgente]="inv.priorite === 'urgente'">
+                  {{ inv.priorite === 'urgente' ? 'Urgente' : 'Normale' }}
+                </span>
+              </td>
+              <td>
+                <span
+                  class="status-badge"
+                  [class]="'st-' + (estEnRetard(inv) ? 'retard' : inv.statut)"
+                >
+                  {{ statutLabel(inv) }}
+                </span>
+              </td>
+              <td class="actions-cell">
+                <a [routerLink]="['/interventions', inv.id]" title="Voir détail & rapport">👁️</a>
+                @if (inv.statut !== 'validee' && inv.statut !== 'annulee') {
+                  <button type="button" (click)="ouvrirModalEdition(inv)" title="Modifier / Planifier">✏️</button>
+                  <button type="button" (click)="ouvrirModaleAnnulation(inv)" title="Annuler">🚫</button>
+                }
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  @if (totalCount() > 0) {
+    <div class="table-footer">
+      <span>Affichage {{ interventions().length }} sur {{ totalCount() }}</span>
+      <div class="pagination-btns">
+        <button
+          type="button"
+          class="page-btn"
+          [disabled]="currentPage() === 1"
+          (click)="currentPage.set(currentPage() - 1); chargerInterventions()"
+        >
+          Précédent
+        </button>
+        <span class="page-btn active">{{ currentPage() }}</span>
+        <button
+          type="button"
+          class="page-btn"
+          [disabled]="interventions().length < 20"
+          (click)="currentPage.set(currentPage() + 1); chargerInterventions()"
+        >
+          Suivant
+        </button>
+      </div>
+    </div>
+  }
+</div>
+
+<!-- MODALE CRÉATION / PLANIFICATION INTERVENTION -->
+@if (showFormModal()) {
+  <div class="modal-backdrop" (click)="showFormModal.set(false)">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editingId() ? 'Modifier / Planifier l’intervention' : 'Nouvelle intervention' }}</h2>
+        <button type="button" class="close-btn" (click)="showFormModal.set(false)">×</button>
+      </div>
+
+      <form [formGroup]="interventionForm" (ngSubmit)="sauvegarderIntervention()">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Client *</label>
+            <select formControlName="client" (change)="onClientChange(+$any($event.target).value)">
+              <option [value]="0" disabled>-- Sélectionner un client --</option>
+              @for (c of clients(); track c.id) {
+                <option [value]="c.id">{{ c.nom }} ({{ c.telephone }})</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Équipement concerné</label>
+            <select formControlName="equipement">
+              <option [value]="0">-- Aucun / Non précisé --</option>
+              @for (eq of equipementsClient(); track eq.id) {
+                <option [value]="eq.id">{{ eq.type }} {{ eq.marque }} ({{ eq.emplacement || eq.numero_serie }})</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Prestation (Catalogue)</label>
+            <select formControlName="service">
+              <option [value]="0">-- Prestation libre --</option>
+              @for (s of services(); track s.id) {
+                <option [value]="s.id">{{ s.nom }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Priorité *</label>
+            <select formControlName="priorite">
+              <option value="normale">Normale</option>
+              <option value="urgente">Urgente</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Technicien affecté</label>
+            <select formControlName="technicien">
+              <option [value]="0">-- À affecter plus tard --</option>
+              @for (t of techniciens(); track t.id) {
+                <option [value]="t.id">{{ t.prenom }} {{ t.nom }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Date et heure prévues</label>
+            <input type="datetime-local" formControlName="date_prevue" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Description du problème ou de la demande *</label>
+          <textarea
+            formControlName="description_probleme"
+            rows="3"
+            placeholder="Ex: Climatiseur ne refroidit plus, fuite d'eau..."
+          ></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" (click)="showFormModal.set(false)">Annuler</button>
+          <button type="submit" class="btn-dark" [disabled]="isSaving()">
+            {{ isSaving() ? 'Enregistrement...' : 'Enregistrer' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- MODALE ANNULATION (MOTIF OBLIGATOIRE) -->
+@if (cancelingIntervention()) {
+  <div class="modal-backdrop" (click)="cancelingIntervention.set(null)">
+    <div class="modal-card small" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Annuler {{ cancelingIntervention()!.numero }}</h2>
+        <button type="button" class="close-btn" (click)="cancelingIntervention.set(null)">×</button>
+      </div>
+
+      <div class="form-group">
+        <label>Motif d'annulation (obligatoire) *</label>
+        <textarea
+          rows="3"
+          placeholder="Ex: Reporté à la demande du client..."
+          [value]="motifAnnulation()"
+          (input)="motifAnnulation.set($any($event.target).value)"
+        ></textarea>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-outline" (click)="cancelingIntervention.set(null)">Retour</button>
+        <button type="button" class="btn-danger" [disabled]="isSaving()" (click)="confirmerAnnulation()">
+          Confirmer l'annulation
+        </button>
+      </div>
+    </div>
+  </div>
+}

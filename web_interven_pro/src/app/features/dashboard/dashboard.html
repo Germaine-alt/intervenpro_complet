@@ -1,0 +1,185 @@
+<!-- En-tête de bienvenue -->
+<div class="dash-header">
+  <div>
+    <h1>Bonjour, {{ user()?.prenom || user()?.nom || 'Bienvenue' }}</h1>
+    <p>Voici un aperçu de l'activité de votre entreprise.</p>
+  </div>
+ 
+  <div class="dash-actions">
+    <span class="btn-outline">📅 {{ moisCourantLabel() }}</span>
+    <a routerLink="/interventions/nouvelle" class="btn-dark">+ Nouvelle intervention</a>
+  </div>
+</div>
+
+<!-- 5 CARTES KPI -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-icon blue">📅</span>
+    </div>
+    <span class="kpi-label">INTERVENTIONS DU JOUR</span>
+    <strong class="kpi-value">{{ kpis().interventions_du_jour }}</strong>
+    <span class="kpi-sub">{{ kpis().interventions_semaine }} cette semaine</span>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-icon red">⏰</span>
+      @if (kpis().interventions_en_retard > 0) {
+        <span class="badge-danger">Action requise</span>
+      }
+    </div>
+    <span class="kpi-label">INTERVENTIONS EN RETARD</span>
+    <strong class="kpi-value">{{ kpis().interventions_en_retard }}</strong>
+    <span class="kpi-sub">Dont {{ urgentesEnRetard() }} urgentes</span>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-icon green">✓</span>
+    </div>
+    <span class="kpi-label">TERMINÉES — {{ moisSeulUpper() }}</span>
+    <strong class="kpi-value">{{ kpis().interventions_terminees_mois }}</strong>
+    <span class="kpi-sub">Taux validation {{ tauxValidation() }} %</span>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-icon indigo">💳</span>
+    </div>
+    <span class="kpi-label">CHIFFRE D'AFFAIRES</span>
+    <strong class="kpi-value">{{ formatFcfa(kpis().ca_facture_mois) }}</strong>
+    <span class="kpi-sub">Encaissé : {{ formatFcfa(kpis().ca_encaisse_mois) }}</span>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-icon amber">⚠️</span>
+    </div>
+    <span class="kpi-label">IMPAYÉS</span>
+    <strong class="kpi-value">{{ formatFcfa(kpis().total_impayes) }}</strong>
+    <span class="kpi-sub">{{ facturesImpayeesCount() }} factures en attente</span>
+  </div>
+</div>
+
+<!-- GRILLE CENTRALE : GRAPHIQUE + PROCHAINES INTERVENTIONS -->
+<div class="middle-grid">
+  <div class="panel-card">
+    <div class="panel-header">
+      <div>
+        <h3>Activité des interventions</h3>
+        <span class="panel-sub">6 derniers jours — nouvelles vs terminées</span>
+      </div>
+      <div class="chart-legend">
+        <span><i class="dot blue"></i> Nouvelles</span>
+        <span><i class="dot green"></i> Terminées</span>
+      </div>
+    </div>
+
+    <div class="bar-chart">
+      @for (item of activite7Jours(); track item.dateIso) {
+        <div class="bar-group" [title]="item.label + ' : ' + item.nouvelles + ' nouvelles, ' + item.terminees + ' terminées'">
+          <div class="bars">
+            <div class="bar blue" [style.height.%]="barHeight(item.nouvelles)"></div>
+            <div class="bar green" [style.height.%]="barHeight(item.terminees)"></div>
+          </div>
+          <span class="bar-label">{{ item.label }}</span>
+        </div>
+      }
+    </div>
+
+    <div class="status-pills">
+      <span class="pill blue">Nouvelles</span>
+      <span class="pill indigo">Planifiée</span>
+      <span class="pill amber">En cours</span>
+      <span class="pill green">Terminée</span>
+      <span class="pill emerald">Validée</span>
+      <span class="pill gray">Annulée</span>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <div class="panel-header">
+      <h3>Prochaines interventions</h3>
+      <a routerLink="/planning" class="link-blue">Voir le planning</a>
+    </div>
+
+    @if (prochainesInterventions().length === 0) {
+      <p class="empty-msg">Aucune intervention prévue aujourd'hui.</p>
+    } @else {
+      <div class="upcoming-list">
+        @for (item of prochainesInterventions(); track item.id) {
+          <div class="upcoming-item">
+            <span class="upcoming-time">{{ formatHeure(item.date_prevue) }}</span>
+            <div class="upcoming-info">
+              <strong>{{ item.numero }} — Client #{{ item.client }}</strong>
+              <span>{{ item.description_probleme || 'Intervention technique' }}</span>
+            </div>
+            <span class="status-tag" [class]="'st-' + item.statut">{{ statutLabel(item.statut) }}</span>
+          </div>
+        }
+      </div>
+    }
+
+    <a routerLink="/planning" class="btn-full-light">Voir le planning complet</a>
+  </div>
+</div>
+
+<!-- TABLEAU : INTERVENTIONS RÉCENTES -->
+<div class="panel-card" style="margin-top: 1.25rem;">
+  <div class="panel-header">
+    <div style="display:flex; align-items:center; gap:0.5rem;">
+      <h3>Interventions récentes</h3>
+      <span class="count-badge">{{ totalRecentes() }}</span>
+    </div>
+    <a routerLink="/interventions" class="link-blue">Tout voir</a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>RÉFÉRENCE</th>
+          <th>CLIENT</th>
+          <th>DESCRIPTION</th>
+          <th>PRIORITÉ</th>
+          <th>DATE PRÉVUE</th>
+          <th>STATUT</th>
+          <th>ACTIONS</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (interventionsRecentes().length === 0) {
+          <tr>
+            <td colspan="7" class="empty-cell">
+              Aucune intervention enregistrée pour le moment.
+            </td>
+          </tr>
+        } @else {
+          @for (inv of interventionsRecentes(); track inv.id) {
+            <tr>
+              <td>
+                <strong>{{ inv.numero }}</strong>
+                @if (inv.priorite === 'urgente') {
+                  <span style="color:#ef4444; margin-left:4px;">●</span>
+                }
+              </td>
+              <td>Client #{{ inv.client }}</td>
+              <td>{{ inv.description_probleme || '—' }}</td>
+              <td>{{ inv.priorite === 'urgente' ? 'Urgente' : 'Normale' }}</td>
+              <td>{{ formatDateCourte(inv.date_prevue) }}</td>
+              <td>
+                <span class="status-tag" [class]="'st-' + inv.statut">
+                  {{ statutLabel(inv.statut) }}
+                </span>
+              </td>
+              <td>
+                <a [routerLink]="['/interventions', inv.id]" title="Voir détail">👁️</a>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

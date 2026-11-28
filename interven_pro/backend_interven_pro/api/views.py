@@ -250,6 +250,7 @@ class ServiceViewSet(TenantViewSetMixin, viewsets.ModelViewSet):
         return [EstGestion()]
 
 
+
 # ---------------------------------------------------------------------
 # Interventions & Rapports terrain
 # ---------------------------------------------------------------------

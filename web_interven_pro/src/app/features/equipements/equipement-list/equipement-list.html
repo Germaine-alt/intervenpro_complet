@@ -1,0 +1,134 @@
+<div class="page-head">
+  <div>
+    <h1>Équipements</h1>
+    <p>{{ equipements().length }} équipements suivis chez vos clients</p>
+  </div>
+</div>
+
+<div class="panel-card">
+  <div class="panel-toolbar">
+    <h3>Parc d'équipements</h3>
+    <div class="toolbar-right">
+      <div class="search-box">
+        <span>🔍</span>
+        <input
+          type="text"
+          placeholder="Marque, modèle, N° série..."
+          [value]="searchTerm()"
+          (input)="searchTerm.set($any($event.target).value)"
+        />
+      </div>
+      <button type="button" class="btn-dark" (click)="ouvrirModalCreation()">+ Ajouter</button>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>TYPE</th>
+          <th>MARQUE</th>
+          <th>MODÈLE</th>
+          <th>N° SÉRIE</th>
+          <th>CLIENT / LIEU</th>
+          <th>ACTIONS</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (isLoading()) {
+          <tr><td colspan="6" class="empty-cell">Chargement...</td></tr>
+        } @else if (filteredEquipements().length === 0) {
+          <tr><td colspan="6" class="empty-cell">Aucun équipement enregistré.</td></tr>
+        } @else {
+          @for (eq of filteredEquipements(); track eq.id) {
+            <tr>
+              <td><strong>❄️ {{ eq.type }}</strong></td>
+              <td>{{ eq.marque || '—' }}</td>
+              <td>{{ eq.modele || '—' }}</td>
+              <td>
+                @if (eq.numero_serie) {
+                  <span class="sn-badge">{{ eq.numero_serie }}</span>
+                } @else {
+                  —
+                }
+              </td>
+              <td>
+                <div class="client-cell">
+                  <strong>{{ getClientNom(eq.client) }}</strong>
+                  @if (eq.emplacement) {
+                    <small>{{ eq.emplacement }}</small>
+                  }
+                </div>
+              </td>
+              <td class="actions-cell">
+                <button type="button" (click)="ouvrirModalEdition(eq)" title="Modifier">✏️</button>
+                <button type="button" (click)="supprimer(eq)" title="Supprimer">🗑️</button>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (showModal()) {
+  <div class="modal-backdrop" (click)="showModal.set(false)">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editingId() ? 'Modifier l’équipement' : 'Nouvel équipement' }}</h2>
+        <button type="button" class="close-btn" (click)="showModal.set(false)">×</button>
+      </div>
+
+      <form [formGroup]="equipementForm" (ngSubmit)="sauvegarder()">
+        <div class="form-group">
+          <label>Client propriétaire *</label>
+          <select formControlName="client">
+            <option [value]="0" disabled>-- Sélectionner un client --</option>
+            @for (c of clients(); track c.id) {
+              <option [value]="c.id">{{ c.nom }} ({{ c.telephone }})</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Type d'équipement *</label>
+            <input type="text" formControlName="type" placeholder="Ex: Split mural, Cassette, Chambre froide" />
+          </div>
+          <div class="form-group">
+            <label>Marque</label>
+            <input type="text" formControlName="marque" placeholder="Ex: LG, Daikin, Carrier" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Modèle / Capacité</label>
+            <input type="text" formControlName="modele" placeholder="Ex: 12 000 BTU Dual Cool" />
+          </div>
+          <div class="form-group">
+            <label>Numéro de série</label>
+            <input type="text" formControlName="numero_serie" placeholder="Ex: LG88412" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Emplacement sur site</label>
+            <input type="text" formControlName="emplacement" placeholder="Ex: Chambre 204, Réception" />
+          </div>
+          <div class="form-group">
+            <label>Date d'installation</label>
+            <input type="date" formControlName="date_installation" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" (click)="showModal.set(false)">Annuler</button>
+          <button type="submit" class="btn-dark" [disabled]="isSaving()">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

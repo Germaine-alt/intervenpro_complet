@@ -1,0 +1,270 @@
+<div class="page-head">
+  <div>
+    <h1>Devis & Factures</h1>
+    <p>Suivi commercial — {{ moisAnneeLabel() }}</p>
+  </div>
+</div>
+
+<!-- GRILLE PRINCIPALE : LISTES À GAUCHE + APERÇU DEVIS À DROITE -->
+<div class="commercial-grid">
+  <!-- COLONNE GAUCHE -->
+  <div class="left-col">
+    <!-- TABLEAU 1 : DEVIS RÉCENTS -->
+    <div class="panel-card">
+      <div class="panel-header">
+        <h3>Devis récents</h3>
+        <button type="button" class="btn-dark" (click)="ouvrirModaleDevis()">+ Nouveau devis</button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>RÉF.</th>
+              <th>CLIENT</th>
+              <th>DATE</th>
+              <th>MONTANT</th>
+              <th>VALIDITÉ</th>
+              <th>STATUT</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (devisList().length === 0) {
+              <tr><td colspan="6" class="empty-cell">Aucun devis enregistré.</td></tr>
+            } @else {
+              @for (d of devisList(); track d.id) {
+                <tr
+                  class="clickable-row"
+                  [class.selected]="selectedDevis()?.id === d.id"
+                  (click)="selectionnerDevis(d)"
+                >
+                  <td><strong>{{ d.numero }}</strong></td>
+                  <td>{{ getClientNom(d.client) }}</td>
+                  <td class="muted">{{ formatDateCourte(d.date_emission || d.created_at || null) }}</td>
+                  <td><strong>{{ formatFcfa(d.montant_total) }}</strong></td>
+                  <td class="muted">{{ formatDateCourte(d.date_validite) }}</td>
+                  <td>
+                    <span class="status-pill" [class]="'dv-' + d.statut">
+                      {{ statutDevisLabel(d.statut) }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TABLEAU 2 : FACTURES -->
+    <div class="panel-card" style="margin-top: 1.25rem;">
+      <div class="panel-header">
+        <div style="display:flex; align-items:center; gap:0.6rem;">
+          <h3>Factures</h3>
+          @if (facturesImpayeesCount() > 0) {
+            <span class="badge-impayees">{{ facturesImpayeesCount() }} impayées</span>
+          }
+        </div>
+        <button
+          type="button"
+          class="link-btn"
+          (click)="filtreFacturesImpayeesOnly.set(!filtreFacturesImpayeesOnly())"
+        >
+          {{ filtreFacturesImpayeesOnly() ? 'Afficher toutes' : 'Factures impayées' }}
+        </button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>N°</th>
+              <th>CLIENT</th>
+              <th>ÉMISE</th>
+              <th>TOTAL</th>
+              <th>PAYÉ</th>
+              <th>RESTE</th>
+              <th>STATUT</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (facturesAffichees().length === 0) {
+              <tr><td colspan="7" class="empty-cell">Aucune facture trouvée.</td></tr>
+            } @else {
+              @for (f of facturesAffichees(); track f.id) {
+                @let reste = f.montant_total - f.montant_paye;
+                <tr>
+                  <td><strong>{{ f.numero || 'Brouillon #' + f.id }}</strong></td>
+                  <td>{{ getClientNom(f.client) }}</td>
+                  <td class="muted">{{ formatDateCourte(f.date_emission) }}</td>
+                  <td><strong>{{ formatFcfa(f.montant_total) }}</strong></td>
+                  <td style="color:#16a34a; font-weight:600;">{{ formatFcfa(f.montant_paye) }}</td>
+                  <td [style.color]="reste > 0 ? '#dc2626' : '#0f172a'" style="font-weight:700;">
+                    {{ formatFcfa(reste) }}
+                  </td>
+                  <td>
+                    <span class="status-pill" [class]="'fc-' + f.statut">
+                      {{ statutFactureLabel(f.statut) }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLONNE DROITE : APERÇU DU DEVIS SÉLECTIONNÉ -->
+  <div class="preview-card">
+    @if (!selectedDevis()) {
+      <p class="empty-cell">Sélectionnez un devis dans la liste pour afficher son aperçu détaillé.</p>
+    } @else {
+      @let dv = selectedDevis()!;
+
+      <div class="preview-header">
+        <h3>Aperçu devis {{ dv.numero }}</h3>
+        <span class="status-pill" [class]="'dv-' + dv.statut">
+          {{ statutDevisLabel(dv.statut) }}
+        </span>
+      </div>
+
+      <div class="preview-client">
+        <span>Client</span>
+        <strong>{{ getClientNom(dv.client) }}</strong>
+      </div>
+
+      <table class="lines-table">
+        <thead>
+          <tr>
+            <th>Prestation</th>
+            <th style="text-align:center;">Qté</th>
+            <th style="text-align:right;">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (l of dv.lignes; track $index) {
+            <tr>
+              <td>{{ l.designation }}</td>
+              <td style="text-align:center;">{{ l.quantite }}</td>
+              <td style="text-align:right; font-weight:600;">{{ formatFcfa(calculerTotalLigne(l)) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      @if (remiseDevisSelectionne() > 0) {
+        <div class="remise-row">
+          <span>Remise appliquée</span>
+          <span>- {{ formatFcfa(remiseDevisSelectionne()) }}</span>
+        </div>
+      }
+
+      <div class="total-row">
+        <span>Total</span>
+        <strong>{{ formatFcfa(dv.montant_total) }}</strong>
+      </div>
+
+      <!-- Actions rapides de changement de statut -->
+      @if (dv.statut === 'brouillon') {
+        <div class="status-actions">
+          <button type="button" class="btn-soft-blue" (click)="changerStatut(dv, 'envoyer')">
+            Marquer comme envoyé
+          </button>
+        </div>
+      } @else if (dv.statut === 'envoye') {
+        <div class="status-actions">
+          <button type="button" class="btn-soft-green" (click)="changerStatut(dv, 'accepter')">
+            ✓ Accepter
+          </button>
+          <button type="button" class="btn-soft-red" (click)="changerStatut(dv, 'refuser')">
+            ✕ Refuser
+          </button>
+        </div>
+      }
+
+      <!-- Boutons PDF et Convertir en facture -->
+      <div class="preview-footer-btns">
+        <button type="button" class="btn-outline" (click)="telechargerPdf(dv)">
+          ⬇ PDF
+        </button>
+        <button
+          type="button"
+          class="btn-green"
+          [disabled]="dv.statut === 'refuse'"
+          (click)="convertirEnFacture(dv)"
+        >
+          Convertir en facture
+        </button>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- MODALE NOUVEAU DEVIS -->
+@if (showNewDevisModal()) {
+  <div class="modal-backdrop" (click)="showNewDevisModal.set(false)">
+    <div class="modal-card large" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Nouveau devis</h2>
+        <button type="button" class="close-btn" (click)="showNewDevisModal.set(false)">×</button>
+      </div>
+
+      <form [formGroup]="devisForm" (ngSubmit)="sauvegarderDevis()">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Client *</label>
+            <select formControlName="client">
+              <option [value]="0" disabled>-- Sélectionner un client --</option>
+              @for (c of clients(); track c.id) {
+                <option [value]="c.id">{{ c.nom }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Date de validité</label>
+            <input type="date" formControlName="date_validite" />
+          </div>
+        </div>
+
+        <div class="lines-editor" formArrayName="lignes">
+          <div class="lines-editor-head">
+            <strong>Lignes du devis</strong>
+            <button type="button" class="link-btn" (click)="ajouterLigne()">+ Ajouter une ligne</button>
+          </div>
+
+          @for (ctrl of lignesFormArray.controls; track $index) {
+            <div class="line-grid" [formGroupName]="$index">
+              <select
+                formControlName="service"
+                (change)="onServiceLigneChange($index, +$any($event.target).value)"
+              >
+                <option [value]="0">Catalogue (optionnel)</option>
+                @for (s of services(); track s.id) {
+                  <option [value]="s.id">{{ s.nom }}</option>
+                }
+              </select>
+
+              <input type="text" formControlName="designation" placeholder="Désignation *" />
+              <input type="number" formControlName="quantite" min="1" placeholder="Qté" />
+              <input type="number" formControlName="prix_unitaire" min="0" placeholder="Prix U." />
+              <input type="number" formControlName="remise_pct" min="0" max="100" placeholder="Rem %" />
+              <button type="button" class="del-line-btn" (click)="supprimerLigne($index)">×</button>
+            </div>
+          }
+        </div>
+
+        <div class="modal-total">
+          Total estimé : <strong>{{ formatFcfa(calculerTotalFormulaire()) }}</strong>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" (click)="showNewDevisModal.set(false)">Annuler</button>
+          <button type="submit" class="btn-dark" [disabled]="isSaving()">Créer le devis</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

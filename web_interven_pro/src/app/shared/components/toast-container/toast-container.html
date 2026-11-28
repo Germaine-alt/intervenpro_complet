@@ -1,0 +1,13 @@
+<div class="toast-wrapper">
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div class="toast-item" [class]="'toast-' + toast.type">
+      <div class="toast-content">
+        @if (toast.title) {
+          <strong class="toast-title">{{ toast.title }}</strong>
+        }
+        <p class="toast-msg">{{ toast.message }}</p>
+      </div>
+      <button type="button" class="toast-close" (click)="toastService.remove(toast.id)">×</button>
+    </div>
+  }
+</div>

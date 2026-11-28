@@ -1,0 +1,66 @@
+<div class="page-head">
+  <div>
+    <h1>Catalogue de services</h1>
+    <p>Prestations et tarifs indicatifs utilisés pour vos devis et factures</p>
+  </div>
+
+  @if (authService.isGerant()) {
+    <button type="button" class="btn-dark" (click)="ouvrirCreation()">+ Nouveau service</button>
+  }
+</div>
+
+<div class="services-grid">
+  @if (isLoading()) {
+    <p>Chargement du catalogue...</p>
+  } @else if (services().length === 0) {
+    <p>Aucun service enregistré dans votre catalogue.</p>
+  } @else {
+    @for (s of services(); track s.id) {
+      <div class="service-card">
+        <div class="service-icon">❄️</div>
+        <h3>{{ s.nom }}</h3>
+        <p>{{ s.description || 'Prestation technique standard' }}</p>
+
+        <div class="service-bottom">
+          <strong>{{ formatFcfa(s.prix_indicatif) }}</strong>
+          @if (authService.isGerant()) {
+            <button type="button" class="edit-btn" (click)="ouvrirEdition(s)" title="Modifier">✏️</button>
+          }
+        </div>
+      </div>
+    }
+  }
+</div>
+
+@if (showModal()) {
+  <div class="modal-backdrop" (click)="showModal.set(false)">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editingId() ? 'Modifier le service' : 'Nouveau service' }}</h2>
+        <button type="button" class="close-btn" (click)="showModal.set(false)">×</button>
+      </div>
+
+      <form [formGroup]="serviceForm" (ngSubmit)="sauvegarder()">
+        <div class="form-group">
+          <label>Nom de la prestation *</label>
+          <input type="text" formControlName="nom" placeholder="Ex: Entretien climatiseur" />
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea formControlName="description" rows="2" placeholder="Détails de la prestation..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Prix indicatif (FCFA)</label>
+          <input type="number" formControlName="prix_indicatif" placeholder="Ex: 15000" />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" (click)="showModal.set(false)">Annuler</button>
+          <button type="submit" class="btn-dark" [disabled]="isSaving()">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

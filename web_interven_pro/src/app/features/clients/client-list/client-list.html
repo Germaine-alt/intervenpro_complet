@@ -1,0 +1,224 @@
+<!-- En-tête de page -->
+<div class="page-head">
+  <div>
+    <h1>Clients</h1>
+    <p>{{ clients().length }} clients — {{ entreprisesCount() }} entreprises, {{ particuliersCount() }} particuliers</p>
+  </div>
+</div>
+
+<!-- Barre de recherche + Bouton Ajouter -->
+<div class="toolbar">
+  <div class="search-input">
+    <span>🔍</span>
+    <input
+      type="text"
+      placeholder="Rechercher un client par nom ou téléphone..."
+      [value]="searchTerm()"
+      (input)="onSearch($any($event.target).value)"
+    />
+  </div>
+
+  <button type="button" class="btn-dark" (click)="ouvrirModalCreation()">
+    + Ajouter un client
+  </button>
+</div>
+
+<!-- GRILLE MAÎTRE - DÉTAIL -->
+<div class="clients-grid">
+  <!-- COLONNE GAUCHE : LISTE DES CLIENTS -->
+  <div class="list-panel">
+    @if (isLoading()) {
+      <p class="empty-state">Chargement des clients...</p>
+    } @else if (clients().length === 0) {
+      <p class="empty-state">Aucun client trouvé. Cliquez sur « + Ajouter un client » pour commencer.</p>
+    } @else {
+      @for (c of clients(); track c.id) {
+        <div
+          class="client-row"
+          [class.selected]="selectedClient()?.id === c.id"
+          (click)="selectionnerClient(c)"
+        >
+          <div class="avatar">{{ getInitials(c.nom) }}</div>
+          <div class="client-info">
+            <strong>{{ c.nom }}</strong>
+            <span>{{ c.telephone }} • {{ getAdresseResume(c) }}</span>
+          </div>
+          <div class="client-badges">
+            <span class="badge-type" [class.entreprise]="c.type === 'entreprise'">
+              {{ c.type === 'entreprise' ? 'Entreprise' : 'Particulier' }}
+            </span>
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  <!-- COLONNE DROITE : DÉTAIL DU CLIENT SÉLECTIONNÉ -->
+  <div class="detail-panel">
+    @if (!selectedClient()) {
+      <div class="empty-detail">
+        <p>Sélectionnez un client dans la liste pour afficher sa fiche détaillée.</p>
+      </div>
+    } @else {
+      @let client = selectedClient()!;
+
+      <!-- Carte bleu nuit supérieure -->
+      <div class="dark-header-card">
+        <div class="dark-top">
+          <div class="dark-avatar">{{ getInitials(client.nom) }}</div>
+          <div class="dark-title">
+            <h2>{{ client.nom }}</h2>
+            <span>
+              {{ client.type === 'entreprise' ? 'Entreprise' : 'Particulier' }}
+              @if (client.created_at) {
+                • Client depuis {{ formatDateCourte(client.created_at) }}
+              }
+            </span>
+          </div>
+          <div class="dark-actions">
+            <button type="button" title="Modifier" (click)="ouvrirModalEdition(client)">✏️</button>
+            <button type="button" title="Supprimer" (click)="supprimerClient(client)">🗑️</button>
+          </div>
+        </div>
+
+        <div class="dark-stats">
+          <div class="stat-box">
+            <small>Téléphone</small>
+            <strong>{{ client.telephone }}</strong>
+          </div>
+          <div class="stat-box">
+            <small>Impayés</small>
+            <strong [style.color]="selectedClientImpayes() > 0 ? '#fbbf24' : '#ffffff'">
+              {{ formatFcfa(selectedClientImpayes()) }}
+            </strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Équipements -->
+      <div class="detail-section">
+        <div class="section-head">
+          <h3>Équipements ({{ clientEquipements().length }})</h3>
+          <a routerLink="/equipements" [queryParams]="{ client: client.id }" class="link-sm">+ Ajouter</a>
+        </div>
+
+        @if (clientEquipements().length === 0) {
+          <p class="muted-text">Aucun équipement enregistré pour ce client.</p>
+        } @else {
+          @for (eq of clientEquipements(); track eq.id) {
+            <div class="equip-row">
+              <span><strong>{{ eq.type }} {{ eq.marque }}</strong> — {{ eq.emplacement || eq.modele }}</span>
+              @if (eq.numero_serie) {
+                <span class="sn-badge">SN {{ eq.numero_serie }}</span>
+              }
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Historique récent -->
+      <div class="detail-section">
+        <h3>Historique récent</h3>
+
+        @if (clientInterventions().length === 0 && clientFactures().length === 0) {
+          <p class="muted-text">Aucune intervention ni facture enregistrée.</p>
+        } @else {
+          <div class="history-list">
+            @for (inv of clientInterventions().slice(0, 3); track inv.id) {
+              <div class="history-item">
+                <span class="pill-status">{{ inv.statut }}</span>
+                <span><strong>{{ inv.numero }}</strong> • {{ formatDateCourte(inv.date_prevue) }}</span>
+              </div>
+            }
+            @for (fac of clientFactures().slice(0, 2); track fac.id) {
+              <div class="history-item">
+                <span class="pill-status paid">{{ fac.statut }}</span>
+                <span><strong>{{ fac.numero || 'Brouillon' }}</strong> • {{ formatFcfa(fac.montant_total) }}</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Boutons d'action rapide en bas -->
+      <div class="bottom-actions">
+        <a routerLink="/interventions" [queryParams]="{ client: client.id }" class="btn-dark full">
+          Nouvelle intervention
+        </a>
+        <a routerLink="/devis" [queryParams]="{ client: client.id }" class="btn-outline full">
+          Créer un devis
+        </a>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- MODALE AJOUT / MODIFICATION CLIENT -->
+@if (showModal()) {
+  <div class="modal-backdrop" (click)="fermerModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editingClientId() ? 'Modifier le client' : 'Nouveau client' }}</h2>
+        <button type="button" class="close-btn" (click)="fermerModal()">×</button>
+      </div>
+
+      <form [formGroup]="clientForm" (ngSubmit)="sauvegarderClient()">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Type de client *</label>
+            <select formControlName="type">
+              <option value="particulier">Particulier</option>
+              <option value="entreprise">Entreprise</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Nom complet / Raison sociale *</label>
+            <input type="text" formControlName="nom" placeholder="Ex: Hôtel Le Bénin" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Téléphone *</label>
+            <input type="tel" formControlName="telephone" placeholder="Ex: +228 90 11 22 33" />
+          </div>
+
+          <div class="form-group">
+            <label>WhatsApp</label>
+            <input type="tel" formControlName="whatsapp" placeholder="Identique au téléphone si vide" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Quartier</label>
+            <input type="text" formControlName="quartier" placeholder="Ex: Hédzranawoé, Agoè..." />
+          </div>
+
+          <div class="form-group">
+            <label>Ville</label>
+            <input type="text" formControlName="ville" placeholder="Lomé" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Adresse / Repère</label>
+          <input type="text" formControlName="adresse" placeholder="Rue, immeuble, repère..." />
+        </div>
+
+        <div class="form-group">
+          <label>Notes internes</label>
+          <textarea formControlName="notes" rows="2" placeholder="Informations utiles pour le technicien..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" (click)="fermerModal()">Annuler</button>
+          <button type="submit" class="btn-dark" [disabled]="isSaving()">
+            {{ isSaving() ? 'Enregistrement...' : 'Enregistrer' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

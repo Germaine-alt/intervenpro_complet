@@ -1,0 +1,247 @@
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.25rem;
+}
+.page-head h1 { margin: 0; font-size: 1.5rem; color: #0f172a; }
+.page-head p { margin: 0.25rem 0 0; font-size: 0.85rem; color: #64748b; }
+
+.btn-dark {
+  background: #0f172a;
+  color: #ffffff;
+  border: none;
+  padding: 0.6rem 1.1rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-outline {
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* KPI GRID */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+@media (max-width: 1100px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.kpi-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.kpi-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+.kpi-icon.blue { background: #eff6ff; }
+.kpi-icon.indigo { background: #eef2ff; }
+.kpi-icon.green { background: #f0fdf4; }
+.kpi-icon.sky { background: #e0f2fe; }
+
+.kpi-card strong { font-size: 1.35rem; font-weight: 800; color: #0f172a; }
+.kpi-card span:last-child { font-size: 0.78rem; color: #64748b; margin-top: 0.2rem; }
+
+/* LAYOUT AVEC TIROIR DROIT */
+.payments-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.payments-layout.has-detail {
+  grid-template-columns: 1fr 310px;
+}
+
+@media (max-width: 1150px) {
+  .payments-layout.has-detail { grid-template-columns: 1fr; }
+}
+
+.filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.filter-select {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.48rem 0.7rem;
+  font-size: 0.82rem;
+  color: #334155;
+}
+
+.search-box {
+  flex: 1;
+  min-width: 190px;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.45rem 0.75rem;
+}
+
+.search-box input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 0.82rem;
+}
+
+.table-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.table-responsive { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+.data-table th {
+  text-align: left;
+  font-size: 0.7rem;
+  color: #64748b;
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+.data-table td {
+  padding: 0.8rem 0.85rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.clickable-row { cursor: pointer; }
+.clickable-row:hover { background: #f8fafc; }
+.clickable-row.selected { background: #eff6ff; }
+.muted { color: #64748b; font-size: 0.78rem; }
+
+.mode-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  color: #ffffff;
+}
+.mode-badge.mode-mobile_money { background: #f59e0b; }
+.mode-badge.mode-virement { background: #14b8a6; }
+.mode-badge.mode-especes { background: #3b82f6; }
+.mode-badge.mode-cheque { background: #6366f1; }
+
+.eye-btn { background: none; border: none; cursor: pointer; font-size: 0.95rem; }
+.empty-cell { text-align: center; color: #64748b; padding: 2rem; }
+
+/* TIROIR DÉTAIL DROIT */
+.detail-drawer {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.15rem;
+}
+
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #f1f5f9;
+  margin-bottom: 0.85rem;
+}
+.drawer-header h3 { margin: 0; font-size: 1rem; }
+
+.drawer-section {
+  margin-bottom: 1rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+.drawer-section h4 {
+  margin: 0 0 0.5rem;
+  font-size: 0.82rem;
+  color: #0f172a;
+}
+
+.kv-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  margin-bottom: 0.35rem;
+}
+.kv-row span { color: #64748b; }
+
+.btn-blue-full {
+  width: 100%;
+  background: #1d4ed8;
+  color: #ffffff;
+  border: none;
+  padding: 0.65rem;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 1rem;
+}
+
+.receipt-preview {
+  position: relative;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 0.85rem;
+  font-size: 0.76rem;
+}
+.receipt-brand { font-weight: 700; color: #1e3a8a; text-align: center; }
+.receipt-title { font-weight: 700; text-align: center; margin: 0.2rem 0 0.6rem; font-size: 0.82rem; }
+.receipt-line { margin-bottom: 0.2rem; color: #334155; }
+
+.paid-stamp {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  border: 2px solid #16a34a;
+  color: #16a34a;
+  font-weight: 800;
+  font-size: 0.75rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  transform: rotate(-12deg);
+}
+
+/* MODALE */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 1rem; }
+.modal-card { background: #fff; width: 100%; max-width: 520px; border-radius: 12px; padding: 1.5rem; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+.form-group { margin-bottom: 0.9rem; }
+.form-group label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.3rem; }
+.form-group input, .form-group select { width: 100%; padding: 0.55rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 0.75rem; }

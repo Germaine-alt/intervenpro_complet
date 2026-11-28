@@ -1,0 +1,97 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h1>Créer votre espace IntervenPro</h1>
+      <p>Démarrez votre essai gratuit de 14 jours sans engagement</p>
+    </div>
+
+    <form [formGroup]="inscriptionForm" (ngSubmit)="onSubmit()">
+      <h3 class="section-title">1. Informations de l'entreprise</h3>
+
+      <div class="form-group">
+        <label for="nom_entreprise">Nom de l'entreprise *</label>
+        <input id="nom_entreprise" type="text" formControlName="nom_entreprise" placeholder="Ex: Froid Express Togo" />
+        @if (inscriptionForm.controls.nom_entreprise.touched && inscriptionForm.controls.nom_entreprise.invalid) {
+          <small class="field-error">Le nom de l'entreprise est obligatoire.</small>
+        }
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="secteur">Secteur d'activité *</label>
+          <select id="secteur" formControlName="secteur">
+            @for (s of secteurs; track s.value) {
+              <option [value]="s.value">{{ s.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="ville">Ville</label>
+          <input id="ville" type="text" formControlName="ville" placeholder="Ex: Lomé" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="telephone">Téléphone entreprise *</label>
+          <input id="telephone" type="tel" formControlName="telephone" placeholder="Ex: 90123456" />
+          @if (inscriptionForm.controls.telephone.touched && inscriptionForm.controls.telephone.invalid) {
+            <small class="field-error">Le téléphone de l'entreprise est obligatoire.</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="email">E-mail entreprise</label>
+          <input id="email" type="email" formControlName="email" placeholder="contact@entreprise.tg" />
+          @if (inscriptionForm.controls.email.touched && inscriptionForm.controls.email.errors?.['email']) {
+            <small class="field-error">Veuillez saisir une adresse e-mail valide.</small>
+          }
+        </div>
+      </div>
+
+      <h3 class="section-title">2. Compte Gérant (Administrateur)</h3>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="gerant_nom">Nom *</label>
+          <input id="gerant_nom" type="text" formControlName="gerant_nom" placeholder="Ex: Mensah" />
+          @if (inscriptionForm.controls.gerant_nom.touched && inscriptionForm.controls.gerant_nom.invalid) {
+            <small class="field-error">Le nom du gérant est obligatoire.</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="gerant_prenom">Prénom</label>
+          <input id="gerant_prenom" type="text" formControlName="gerant_prenom" placeholder="Ex: Koffi" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="identifiant">Identifiant de connexion (Tél ou E-mail) *</label>
+          <input id="identifiant" type="text" formControlName="identifiant" placeholder="Ex: 90123456" />
+          @if (inscriptionForm.controls.identifiant.touched && inscriptionForm.controls.identifiant.invalid) {
+            <small class="field-error">L'identifiant de connexion est obligatoire.</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="password">Mot de passe (8 car. min) *</label>
+          <input id="password" type="password" formControlName="password" placeholder="••••••••" />
+          @if (inscriptionForm.controls.password.touched && inscriptionForm.controls.password.invalid) {
+            <small class="field-error">Minimum 8 caractères requis.</small>
+          }
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="isLoading()">
+        {{ isLoading() ? 'Création en cours...' : 'Créer mon compte entreprise' }}
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <p>Déjà inscrit ? <a routerLink="/login">Se connecter</a></p>
+    </div>
+  </div>
+</div>

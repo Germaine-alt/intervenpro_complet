@@ -1,0 +1,260 @@
+<div class="page-head">
+  <h1>Nouvelle intervention</h1>
+  <p>Renseignez les informations du client, le besoin technique et la planification.</p>
+</div>
+
+<div class="form-layout">
+  <!-- COLONNE GAUCHE : LES 3 ÉTAPES -->
+  <form [formGroup]="form" (ngSubmit)="enregistrerIntervention()" class="steps-col">
+    <!-- ÉTAPE 1 : INFORMATIONS CLIENT -->
+    <section class="step-card">
+      <div class="step-header">
+        <div class="step-title">
+          <span class="step-num">1</span>
+          <h3>Informations client</h3>
+        </div>
+        <button type="button" class="link-blue" (click)="showNewClientModal.set(true)">
+          + Ajouter un nouveau client
+        </button>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Client existant *</label>
+          <select
+            formControlName="client"
+            (change)="onClientSelected(+$any($event.target).value)"
+          >
+            <option [value]="0" disabled>-- Choisir un client --</option>
+            @for (c of clients(); track c.id) {
+              <option [value]="c.id">{{ c.nom }} — {{ c.telephone }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Téléphone</label>
+          <div class="readonly-box">
+            📞 {{ selectedClient()?.telephone || 'Sélectionnez un client' }}
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0;">
+        <label>Adresse d'intervention</label>
+        <div class="readonly-box">
+          📍 {{ adresseClientAffichee() }}
+        </div>
+      </div>
+    </section>
+
+    <!-- ÉTAPE 2 : INFORMATIONS SUR L'INTERVENTION -->
+    <section class="step-card">
+      <div class="step-header">
+        <div class="step-title">
+          <span class="step-num">2</span>
+          <h3>Informations sur l'intervention</h3>
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Type de service</label>
+          <select
+            formControlName="service"
+            (change)="onServiceSelected(+$any($event.target).value)"
+          >
+            <option [value]="0">-- Prestation libre (sans catalogue) --</option>
+            @for (s of services(); track s.id) {
+              <option [value]="s.id">
+                {{ s.nom }} {{ s.prix_indicatif ? '— ' + formatFcfa(s.prix_indicatif) : '' }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Équipement concerné</label>
+          <select formControlName="equipement">
+            <option [value]="0">-- Aucun équipement sélectionné --</option>
+            @for (eq of equipementsClient(); track eq.id) {
+              <option [value]="eq.id">
+                {{ eq.type }} {{ eq.marque }} {{ eq.numero_serie ? '— SN ' + eq.numero_serie : '' }}
+              </option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Description du problème *</label>
+        <textarea
+          formControlName="description_probleme"
+          rows="3"
+          placeholder="Décrivez précisément la panne ou la demande du client..."
+        ></textarea>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0;">
+        <label>Priorité</label>
+        <div class="priority-toggle">
+          <button
+            type="button"
+            class="prio-btn"
+            [class.active-normale]="selectedPriorite() === 'normale'"
+            (click)="setPriorite('normale')"
+          >
+            ● Normale
+          </button>
+
+          <button
+            type="button"
+            class="prio-btn"
+            [class.active-urgente]="selectedPriorite() === 'urgente'"
+            (click)="setPriorite('urgente')"
+          >
+            🚨 Urgente
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ÉTAPE 3 : PLANIFICATION -->
+    <section class="step-card">
+      <div class="step-header">
+        <div class="step-title">
+          <span class="step-num">3</span>
+          <h3>Planification</h3>
+        </div>
+      </div>
+
+      <div class="form-row-3">
+        <div class="form-group">
+          <label>Date prévue</label>
+          <input type="date" formControlName="date_prevue" />
+        </div>
+
+        <div class="form-group">
+          <label>Heure prévue</label>
+          <input type="time" formControlName="heure_prevue" />
+        </div>
+
+        <div class="form-group">
+          <label>Technicien affecté</label>
+          <select
+            formControlName="technicien"
+            (change)="onTechSelected(+$any($event.target).value)"
+          >
+            <option [value]="0">-- Affecter plus tard --</option>
+            @for (t of techniciens(); track t.id) {
+              <option [value]="t.id">{{ t.prenom }} {{ t.nom }} — Disponible</option>
+            }
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOUTONS BAS DE PAGE -->
+    <div class="form-actions">
+      <a routerLink="/interventions" class="btn-outline">Annuler</a>
+      <button type="submit" class="btn-dark" [disabled]="isSaving()">
+        {{ isSaving() ? 'Enregistrement...' : "Enregistrer l'intervention" }}
+      </button>
+    </div>
+  </form>
+
+  <!-- COLONNE DROITE : RÉSUMÉ BLEU NUIT + NOTE -->
+  <aside class="summary-col">
+    <div class="dark-summary-card">
+      <h3>Résumé</h3>
+
+      <div class="sum-row">
+        <span>Client</span>
+        <strong>{{ selectedClient()?.nom || 'Non sélectionné' }}</strong>
+      </div>
+
+      <div class="sum-row">
+        <span>Service</span>
+        <strong>{{ selectedService()?.nom || 'Prestation libre' }}</strong>
+      </div>
+
+      <div class="sum-row">
+        <span>Prix indicatif</span>
+        <strong>{{ formatFcfa(selectedService()?.prix_indicatif) }}</strong>
+      </div>
+
+      <div class="sum-row">
+        <span>Technicien</span>
+        <strong>
+          {{ selectedTech() ? selectedTech()!.prenom + ' ' + selectedTech()!.nom : 'Non assigné' }}
+        </strong>
+      </div>
+
+      <div class="sum-total">
+        <span>Total estimé</span>
+        <strong>{{ formatFcfa(selectedService()?.prix_indicatif) }}</strong>
+      </div>
+    </div>
+
+    <div class="info-callout">
+      <span class="info-ic">ⓘ</span>
+      <p>
+        Le technicien recevra une notification dès l'enregistrement. Pensez à vérifier ses
+        disponibilités sur le planning.
+      </p>
+    </div>
+  </aside>
+</div>
+
+<!-- MODALE AJOUT RAPIDE NOUVEAU CLIENT -->
+@if (showNewClientModal()) {
+  <div class="modal-backdrop" (click)="showNewClientModal.set(false)">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Ajouter un nouveau client</h2>
+        <button type="button" class="close-btn" (click)="showNewClientModal.set(false)">×</button>
+      </div>
+
+      <form [formGroup]="quickClientForm" (ngSubmit)="creerClientRapide()">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Type *</label>
+            <select formControlName="type">
+              <option value="particulier">Particulier</option>
+              <option value="entreprise">Entreprise</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Nom / Entreprise *</label>
+            <input type="text" formControlName="nom" placeholder="Ex: Hôtel Le Bénin" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Téléphone *</label>
+            <input type="tel" formControlName="telephone" placeholder="Ex: 90112233" />
+          </div>
+          <div class="form-group">
+            <label>Quartier</label>
+            <input type="text" formControlName="quartier" placeholder="Ex: Hédzranawoé" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Adresse</label>
+          <input type="text" formControlName="adresse" placeholder="Ex: Bd de la Kara" />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" (click)="showNewClientModal.set(false)">
+            Annuler
+          </button>
+          <button type="submit" class="btn-dark" [disabled]="isSavingClient()">
+            Créer et sélectionner
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

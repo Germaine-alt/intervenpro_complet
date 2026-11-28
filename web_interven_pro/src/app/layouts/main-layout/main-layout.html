@@ -1,0 +1,184 @@
+<div class="app-shell">
+  <!-- BARRE LATÉRALE GAUCHE -->
+  <aside class="sidebar">
+    <div class="sidebar-brand" routerLink="/dashboard">
+      <div class="brand-badge">IP</div>
+      <div class="brand-info">
+        <strong>IntervenPro</strong>
+        <span>{{ entrepriseNom() }}</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">GESTION</div>
+
+      <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">⊞</span>
+        <span>Tableau de bord</span>
+      </a>
+
+      <a routerLink="/interventions" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">🔧</span>
+        <span>Interventions</span>
+        @if (dashboardService.interventionsEnRetardCount() > 0) {
+          <span class="nav-badge">{{ dashboardService.interventionsEnRetardCount() }}</span>
+        }
+      </a>
+
+      <a routerLink="/planning" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">📅</span>
+        <span>Planning</span>
+      </a>
+
+      <a routerLink="/clients" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">👥</span>
+        <span>Clients</span>
+      </a>
+
+      <a routerLink="/equipements" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">❄️</span>
+        <span>Équipements</span>
+      </a>
+
+      <a routerLink="/techniciens" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">👷</span>
+        <span>Techniciens</span>
+      </a>
+
+      <a routerLink="/services" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">📋</span>
+        <span>Catalogue de services</span>
+      </a>
+
+      <a routerLink="/devis" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">📄</span>
+        <span>Devis</span>
+      </a>
+
+      <a routerLink="/factures" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">🧾</span>
+        <span>Factures</span>
+      </a>
+
+      <a routerLink="/paiements" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">💳</span>
+        <span>Paiements</span>
+      </a>
+
+      <div class="nav-section" style="margin-top: 1.25rem;">SYSTÈME</div>
+
+      @if (authService.isGerant()) {
+        <a routerLink="/parametres" routerLinkActive="active" class="nav-item">
+          <span class="nav-icon">⚙️</span>
+          <span>Paramètres</span>
+        </a>
+      }
+
+      <a routerLink="/profil" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">👤</span>
+        <span>Profil utilisateur</span>
+      </a>
+
+      <button type="button" class="nav-item logout-btn" (click)="logout()">
+        <span class="nav-icon">↪</span>
+        <span>Déconnexion</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="avatar-circle">{{ initials() }}</div>
+      <div class="user-meta">
+        <strong>{{ user()?.prenom }} {{ user()?.nom }}</strong>
+        <span>{{ roleLabel() }}</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ZONE PRINCIPALE DROITE -->
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h2 class="page-title">Tableau de bord</h2>
+        <span class="page-subtitle">
+          {{ todayFormatted() }} — {{ entrepriseVille() }}, Togo
+        </span>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" placeholder="Rechercher client, référence, facture..." />
+          <kbd>Ctrl K</kbd>
+        </div>
+
+                <div class="notif-wrapper">
+          <button
+            type="button"
+            class="notif-btn"
+            title="Notifications"
+            (click)="showNotifDropdown.set(!showNotifDropdown())"
+          >
+            🔔
+            @if (notificationService.nonLuesCount() > 0) {
+              <span class="notif-badge">{{ notificationService.nonLuesCount() }}</span>
+            }
+          </button>
+
+          @if (showNotifDropdown()) {
+            <div class="notif-dropdown">
+              <div class="nd-header">
+                <strong>Notifications ({{ notificationService.nonLuesCount() }})</strong>
+                <a routerLink="/notifications" (click)="showNotifDropdown.set(false)">
+                  Voir toutes →
+                </a>
+              </div>
+
+              <div class="nd-list">
+                @if (notificationService.notifications().length === 0) {
+                  <p class="nd-empty">Aucune notification.</p>
+                } @else {
+                  @for (n of notificationService.notifications().slice(0, 3); track n.id) {
+                    <div
+                      class="nd-item"
+                      [class.unread]="!n.lue"
+                      (click)="notificationService.marquerCommeLue(n.id).subscribe()"
+                    >
+                      <span class="nd-icon">🔔</span>
+                      <div class="nd-text">
+                        <strong>{{ n.titre }}</strong>
+                        <span>{{ n.message }}</span>
+                      </div>
+                    </div>
+                  }
+                }
+              </div>
+
+              @if (notificationService.nonLuesCount() > 0) {
+                <button
+                  type="button"
+                  class="nd-footer-btn"
+                  (click)="notificationService.toutMarquerCommeLu().subscribe()"
+                >
+                  Tout marquer comme lu
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+
+        <div class="topbar-profile" routerLink="/profil">
+          <div class="avatar-circle small">{{ initials() }}</div>
+          <div class="profile-text">
+            <strong>{{ user()?.prenom }} {{ user()?.nom }}</strong>
+            <span>{{ roleLabel() }}</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

@@ -1,0 +1,80 @@
+<div class="page-head">
+  <div class="title-row">
+    <h1>Notifications</h1>
+    @if (notificationService.nonLuesCount() > 0) {
+      <span class="red-count">{{ notificationService.nonLuesCount() }}</span>
+    }
+  </div>
+  <p>Consultez vos dernières notifications.</p>
+</div>
+
+<!-- ONGLETS FILTRES -->
+<div class="filter-bar">
+  <div class="filter-pills">
+    <button
+      type="button"
+      class="pill-btn"
+      [class.active]="filtre() === 'toutes'"
+      (click)="filtre.set('toutes')"
+    >
+      Toutes
+    </button>
+
+    <button
+      type="button"
+      class="pill-btn"
+      [class.active]="filtre() === 'non_lues'"
+      (click)="filtre.set('non_lues')"
+    >
+      Non lues ({{ notificationService.nonLuesCount() }})
+    </button>
+
+    <button
+      type="button"
+      class="pill-btn"
+      [class.active]="filtre() === 'lues'"
+      (click)="filtre.set('lues')"
+    >
+      Lues
+    </button>
+  </div>
+
+  @if (notificationService.nonLuesCount() > 0) {
+    <button type="button" class="link-btn" (click)="toutLire()">
+      Tout marquer comme lu
+    </button>
+  }
+</div>
+
+<!-- LISTE DES NOTIFICATIONS -->
+<div class="notif-card">
+  @if (isLoading()) {
+    <p class="empty-state">Chargement des notifications...</p>
+  } @else if (notificationsFiltrees().length === 0) {
+    <p class="empty-state">Aucune notification dans cette catégorie.</p>
+  } @else {
+    @for (n of notificationsFiltrees(); track n.id) {
+      @let styleInfo = getIconStyle(n.type_objet);
+      <div
+        class="notif-row"
+        [class.unread]="!n.lue"
+        (click)="ouvrirNotification(n)"
+      >
+        <div class="notif-icon" [class]="'ic-' + styleInfo.theme">
+          {{ styleInfo.icon }}
+        </div>
+
+        <div class="notif-body">
+          <strong>{{ n.titre }}</strong>
+          <p>{{ n.message }}</p>
+        </div>
+
+        <span class="notif-date">{{ formatDateHeure(n.created_at) }}</span>
+
+        <span class="read-badge" [class.lu]="n.lue">
+          {{ n.lue ? 'Lu' : 'Non lu' }}
+        </span>
+      </div>
+    }
+  }
+</div>

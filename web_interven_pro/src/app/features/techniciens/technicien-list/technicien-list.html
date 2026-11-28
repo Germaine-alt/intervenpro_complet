@@ -1,0 +1,115 @@
+<div class="page-head">
+  <div>
+    <h1>Techniciens</h1>
+    <p>{{ techniciens().length }} techniciens enregistrés dans votre équipe</p>
+  </div>
+
+  @if (authService.isGerant()) {
+    <button type="button" class="btn-dark" (click)="showModal.set(true)">+ Ajouter un technicien</button>
+  }
+</div>
+
+@if (tempPasswordInfo()) {
+  <div class="temp-pwd-banner">
+    <div>
+      <strong>Mot de passe temporaire pour {{ tempPasswordInfo()!.nom }} :</strong>
+      <code class="pwd-code">{{ tempPasswordInfo()!.mdp }}</code>
+      <small>Notez-le maintenant, il ne sera plus affiché.</small>
+    </div>
+    <button type="button" (click)="tempPasswordInfo.set(null)">Fermer</button>
+  </div>
+}
+
+<div class="tech-grid">
+  @if (isLoading()) {
+    <p class="muted">Chargement de l'équipe...</p>
+  } @else if (techniciens().length === 0) {
+    <p class="muted">Aucun technicien enregistré. Ajoutez votre premier technicien pour lui affecter des interventions.</p>
+  } @else {
+    @for (t of techniciens(); track t.id) {
+      <div class="tech-card">
+        <div class="tech-top">
+  <div class="tech-avatar">{{ getInitials(t) }}</div>
+  <div>
+    <strong>{{ t.prenom }} {{ t.nom }}</strong>
+    <span>{{ t.email || t.identifiant }}</span>
+  </div>
+  <span class="badge-dispo" [class.inactif]="!t.is_active">
+    {{ t.is_active ? 'Actif' : 'Désactivé' }}
+  </span>
+</div>
+
+        <div class="tech-meta">
+          <div>📞 {{ t.telephone || t.identifiant }}</div>
+          <div>🔧 Intervenant terrain</div>
+        </div>
+
+        <div class="tech-actions">
+          @if (authService.isGerant()) {
+            <button type="button" class="btn-outline" (click)="depannerMotDePasse(t)">
+              🔑 Mot de passe
+            </button>
+            <button type="button" class="btn-outline" (click)="basculerStatut(t)">
+              {{ t.is_active ? 'Désactiver' : 'Activer' }}
+            </button>
+          }
+          <a routerLink="/interventions" [queryParams]="{ technicien: t.id }" class="btn-soft">
+            Affecter
+          </a>
+        </div>
+      </div>
+    }
+  }
+</div>
+
+
+@if (showModal()) {
+  <div class="modal-backdrop" (click)="showModal.set(false)">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Nouveau technicien</h2>
+        <button type="button" class="close-btn" (click)="showModal.set(false)">×</button>
+      </div>
+
+      <form [formGroup]="techForm" (ngSubmit)="creerTechnicien()">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nom *</label>
+            <input type="text" formControlName="nom" placeholder="Ex: Mensah" />
+          </div>
+          <div class="form-group">
+            <label>Prénom</label>
+            <input type="text" formControlName="prenom" placeholder="Ex: Yaw" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Téléphone *</label>
+            <input type="tel" formControlName="telephone" placeholder="Ex: 90451278" />
+          </div>
+          <div class="form-group">
+            <label>Identifiant mobile (Tél ou E-mail) *</label>
+            <input type="text" formControlName="identifiant" placeholder="Ex: 90451278" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>E-mail (optionnel)</label>
+            <input type="email" formControlName="email" placeholder="yaw@entreprise.tg" />
+          </div>
+          <div class="form-group">
+            <label>Mot de passe initial (8 car. min) *</label>
+            <input type="password" formControlName="password" placeholder="••••••••" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" (click)="showModal.set(false)">Annuler</button>
+          <button type="submit" class="btn-dark" [disabled]="isSaving()">Créer le compte</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
