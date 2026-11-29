@@ -135,8 +135,13 @@ export class Planning implements OnInit {
       .subscribe({
         next: (res) => {
           this.isLoading.set(false);
-          // L'endpoint planning renvoie soit un tableau, soit { interventions: [...] }
-          const list = Array.isArray(res) ? res : res.interventions || res.results || [];
+          // L'API renvoie { jours: [{ date, interventions: [...] }, ...] } : on met tout à plat.
+          // (Les anciens formats — tableau, { interventions }, { results } — restent acceptés.)
+          const list = Array.isArray(res)
+            ? res
+            : Array.isArray(res?.jours)
+              ? res.jours.flatMap((j: { interventions?: Intervention[] }) => j.interventions ?? [])
+              : res?.interventions || res?.results || [];
           this.interventions.set(list);
         },
         error: () => {

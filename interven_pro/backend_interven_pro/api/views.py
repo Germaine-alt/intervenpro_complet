@@ -34,7 +34,7 @@ from .serializers import (
     PhotoInterventionSerializer, RapportInterventionSerializer, ServiceSerializer,
     UtilisateurSerializer,
 )
-
+from backend_interven_pro.services.push import notifier_par_push
 
 # ---------------------------------------------------------------------
 # Mixins utilitaires
@@ -92,10 +92,11 @@ def _journaliser(request, action_nom, objet, **details):
 
 
 def _notifier(entreprise, utilisateur, titre, message="", objet=None):
-    Notification.objects.create(
+    notification = Notification.objects.create(
         entreprise=entreprise, utilisateur=utilisateur, titre=titre, message=message,
         type_objet=objet.__class__.__name__.lower() if objet else "",
         objet_id=objet.pk if objet else None)
+    notifier_par_push(utilisateur.pk, titre, message, notification.type_objet, notification.objet_id)
 
 
 def _notifier_gestion(entreprise, titre, message="", objet=None):
@@ -227,7 +228,7 @@ class ClientViewSet(SuppressionProtegeeMixin, TenantViewSetMixin, viewsets.Model
     queryset = Client.objects.prefetch_related("adresses").order_by("nom")
     serializer_class = ClientSerializer
     permission_classes = [EstGestion]
-    search_fields = ["nom", "telephone"]
+    search_fields = ["nom", "telephone", "whatsapp", "email"]
     filterset_class = ClientFilter
     message_suppression = ("Ce client a un historique (équipements, interventions, devis ou factures) "
                            "et ne peut pas être supprimé.")
@@ -238,17 +239,18 @@ class EquipementViewSet(SuppressionProtegeeMixin, TenantViewSetMixin, viewsets.M
     serializer_class = EquipementSerializer
     permission_classes = [EstGestion]
     filterset_fields = ["client"]
+    search_fields = ["type", "marque", "modele", "numero_serie", "emplacement", "client__nom"]
 
 
 class ServiceViewSet(TenantViewSetMixin, viewsets.ModelViewSet):
     queryset = Service.objects.all().order_by("nom")
     serializer_class = ServiceSerializer
+    search_fields = ["nom", "description"]
 
     def get_permissions(self):
         if self.action in ["create", "update", "partial_update", "destroy"]:
             return [EstGerant()]
         return [EstGestion()]
-
 
 
 # ---------------------------------------------------------------------
@@ -260,6 +262,11 @@ class InterventionViewSet(SuppressionProtegeeMixin, TenantViewSetMixin, viewsets
     ).order_by("-date_prevue")
     serializer_class = InterventionSerializer
     filterset_class = InterventionFilter
+    search_fields = [
+        "numero", "description_probleme", "client__nom", "client__telephone",
+        "equipement__numero_serie", "equipement__marque", "service__nom",
+        "technicien__nom", "technicien__prenom",
+    ]
 
     def get_queryset(self):
         qs = super().get_queryset()
@@ -546,6 +553,7 @@ class DevisViewSet(SuppressionProtegeeMixin, TenantViewSetMixin, viewsets.ModelV
     serializer_class = DevisSerializer
     permission_classes = [EstGestion]
     filterset_class = DevisFilter
+    search_fields = ["numero", "client__nom"]
 
     def perform_create(self, serializer):
         devis = serializer.save()
@@ -645,6 +653,7 @@ class FactureViewSet(SuppressionProtegeeMixin, TenantViewSetMixin, viewsets.Mode
     serializer_class = FactureSerializer
     permission_classes = [EstGestion]
     filterset_class = FactureFilter
+    search_fields = ["numero", "client__nom"]
     message_suppression = ("Cette facture a des paiements enregistrés : annulez-la au lieu de la supprimer.")
 
     def perform_create(self, serializer):

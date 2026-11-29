@@ -207,6 +207,24 @@ class PrixInvisiblesAuTechnicienTests(BaseApiTest):
         self.assertEqual(reponse.status_code, 201, reponse.content)
         self.assertSansPrix(reponse.json())
 
+    def test_le_nom_du_signataire_est_enregistre_a_part_des_observations(self):
+        mission = self.nouvelle_intervention(self.ent_a, self.client_a, self.gerant_a, "INT-A-4",
+                                             technicien=self.tech_a, statut=S.EN_COURS)
+        self.connecter(self.tech_a)
+        reponse = self.client.post(
+            self.url("intervention-rapport", pk=mission.pk),
+            {"diagnostic": "RAS", "observations": "Tout est OK", "nom_signataire": "Kodjo Mensah"},
+            format="json")
+        self.assertEqual(reponse.status_code, 201, reponse.content)
+        donnees = reponse.json()
+        self.assertEqual(donnees["nom_signataire"], "Kodjo Mensah")
+        self.assertEqual(donnees["observations"], "Tout est OK")
+        # un renvoi sans le champ (ex. soumission) ne l'efface pas
+        reponse = self.client.post(
+            self.url("intervention-rapport", pk=mission.pk),
+            {"uuid_client": donnees["uuid_client"], "soumettre": True}, format="json")
+        self.assertEqual(reponse.json()["nom_signataire"], "Kodjo Mensah")
+
     def test_pas_d_acces_aux_devis_factures_services_clients(self):
         self.connecter(self.tech_a)
         for nom in ("devis-list", "facture-list", "service-list", "client-list"):

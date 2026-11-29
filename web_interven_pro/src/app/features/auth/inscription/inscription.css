@@ -22,10 +22,35 @@
   margin-bottom: 1.5rem;
 }
 
+.auth-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-bottom: 1.1rem;
+}
+
+.auth-logo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.auth-brand-name {
+  color: #0b1f3f;
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.auth-brand-name .brand-pro {
+  color: #3b7bf0;
+}
+
 .auth-header h1 {
   margin: 0;
   color: #1e3a8a;
-  font-size: 1.5rem;
+  font-size: 1.35rem;
 }
 
 .auth-header p {

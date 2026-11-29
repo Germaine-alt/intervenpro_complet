@@ -299,6 +299,7 @@ class RapportIntervention(TenantModel):
     travaux_realises = models.TextField(blank=True)
     observations = models.TextField(blank=True)
     signature = models.ImageField(upload_to="signatures/", blank=True, null=True)
+    nom_signataire = models.CharField(max_length=150, blank=True)  # nom du client qui signe
     redige_le = models.DateTimeField(null=True, blank=True)   # saisie sur le téléphone
     soumis_le = models.DateTimeField(null=True, blank=True)   # réception serveur
     pdf = models.FileField(upload_to="rapports/", blank=True, null=True)
@@ -515,6 +516,15 @@ class Notification(TenantModel):
         indexes = [models.Index(fields=["utilisateur", "lue", "-created_at"])]
 
 
+class AppareilPush(models.Model):
+    """Téléphone d'un utilisateur, pour lui envoyer des notifications push (FCM)."""
+    utilisateur = models.ForeignKey(Utilisateur, on_delete=models.CASCADE, related_name="appareils")
+    token = models.CharField(max_length=255, unique=True)
+    plateforme = models.CharField(max_length=10, default="android")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    
 class JournalAudit(models.Model):
     entreprise = models.ForeignKey(Entreprise, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
     utilisateur = models.ForeignKey(Utilisateur, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")

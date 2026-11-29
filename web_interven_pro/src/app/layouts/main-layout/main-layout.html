@@ -2,10 +2,10 @@
   <!-- BARRE LATÉRALE GAUCHE -->
   <aside class="sidebar">
     <div class="sidebar-brand" routerLink="/dashboard">
-      <div class="brand-badge">IP</div>
+      <img src="logo/intervenpro-logo-dark.png" alt="IntervenPro" class="brand-logo" />
       <div class="brand-info">
-        <strong>IntervenPro</strong>
-        <span>{{ entrepriseNom() }}</span>
+        <strong>Interven<span class="brand-pro">Pro</span></strong>
+        <small>{{ entrepriseNom() }}</small>
       </div>
     </div>
 
@@ -21,7 +21,7 @@
         <span class="nav-icon">🔧</span>
         <span>Interventions</span>
         @if (dashboardService.interventionsEnRetardCount() > 0) {
-          <span class="nav-badge">{{ dashboardService.interventionsEnRetardCount() }}</span>
+        <span class="nav-badge">{{ dashboardService.interventionsEnRetardCount() }}</span>
         }
       </a>
 
@@ -68,10 +68,10 @@
       <div class="nav-section" style="margin-top: 1.25rem;">SYSTÈME</div>
 
       @if (authService.isGerant()) {
-        <a routerLink="/parametres" routerLinkActive="active" class="nav-item">
-          <span class="nav-icon">⚙️</span>
-          <span>Paramètres</span>
-        </a>
+      <a routerLink="/parametres" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">⚙️</span>
+        <span>Paramètres</span>
+      </a>
       }
 
       <a routerLink="/profil" routerLinkActive="active" class="nav-item">
@@ -105,64 +105,96 @@
       </div>
 
       <div class="topbar-right">
-        <div class="search-box">
-          <span class="search-icon">🔍</span>
-          <input type="text" placeholder="Rechercher client, référence, facture..." />
-          <kbd>Ctrl K</kbd>
+        <div class="search-wrapper">
+          <div class="search-box" [class.focused]="rechercheOuverte()">
+            <span class="search-icon">🔍</span>
+            <input #champRecherche type="text" autocomplete="off" placeholder="Rechercher client, référence, facture..."
+              [value]="rechercheTexte()" (input)="onRechercheInput($any($event.target).value)"
+              (focus)="rechercheOuverte.set(true)" (keydown)="onRechercheClavier($event)" />
+            @if (rechercheTexte()) {
+            <button type="button" class="search-clear" title="Effacer" (click)="fermerRecherche(true)">
+              ✕
+            </button>
+            } @else {
+            <kbd>Ctrl K</kbd>
+            }
+          </div>
+
+          @if (rechercheOuverte() && rechercheTexte().trim().length > 0) {
+          <div class="search-dropdown">
+            @if (rechercheTexte().trim().length < 2) { <p class="sd-info">Tapez au moins 2 caractères…</p>
+              } @else if (rechercheChargement()) {
+              <p class="sd-info">Recherche en cours…</p>
+              } @else if (rechercheErreur()) {
+              <p class="sd-info sd-error">La recherche a échoué. Réessayez.</p>
+              } @else if (rechercheVide()) {
+              <p class="sd-info">Aucun résultat pour « {{ rechercheTexte().trim() }} ».</p>
+              } @else {
+              @for (g of rechercheGroupes(); track g.type) {
+              <div class="sd-group">{{ g.label }}</div>
+              @for (item of g.items; track item.id; let i = $index) {
+              <button type="button" class="sd-item" [class.active]="indexPlat(g, i) === indexActif()"
+                (mouseenter)="indexActif.set(indexPlat(g, i))" (click)="ouvrirItem(g, item)">
+                <span class="sd-icon">{{ iconeType(g.type) }}</span>
+                <span class="sd-text">
+                  <strong>{{ item.titre }}</strong>
+                  @if (item.sous_titre) {
+                  <span>{{ item.sous_titre }}</span>
+                  }
+                </span>
+                @if (item.badge) {
+                <span class="sd-badge">{{ item.badge }}</span>
+                }
+              </button>
+              }
+              }
+              <div class="sd-footer">↑ ↓ pour naviguer · Entrée pour ouvrir · Échap pour fermer</div>
+              }
+          </div>
+          }
         </div>
 
-                <div class="notif-wrapper">
-          <button
-            type="button"
-            class="notif-btn"
-            title="Notifications"
-            (click)="showNotifDropdown.set(!showNotifDropdown())"
-          >
+        <div class="notif-wrapper">
+          <button type="button" class="notif-btn" title="Notifications"
+            (click)="showNotifDropdown.set(!showNotifDropdown())">
             🔔
             @if (notificationService.nonLuesCount() > 0) {
-              <span class="notif-badge">{{ notificationService.nonLuesCount() }}</span>
+            <span class="notif-badge">{{ notificationService.nonLuesCount() }}</span>
             }
           </button>
 
           @if (showNotifDropdown()) {
-            <div class="notif-dropdown">
-              <div class="nd-header">
-                <strong>Notifications ({{ notificationService.nonLuesCount() }})</strong>
-                <a routerLink="/notifications" (click)="showNotifDropdown.set(false)">
-                  Voir toutes →
-                </a>
-              </div>
+          <div class="notif-dropdown">
+            <div class="nd-header">
+              <strong>Notifications ({{ notificationService.nonLuesCount() }})</strong>
+              <a routerLink="/notifications" (click)="showNotifDropdown.set(false)">
+                Voir toutes →
+              </a>
+            </div>
 
-              <div class="nd-list">
-                @if (notificationService.notifications().length === 0) {
-                  <p class="nd-empty">Aucune notification.</p>
-                } @else {
-                  @for (n of notificationService.notifications().slice(0, 3); track n.id) {
-                    <div
-                      class="nd-item"
-                      [class.unread]="!n.lue"
-                      (click)="notificationService.marquerCommeLue(n.id).subscribe()"
-                    >
-                      <span class="nd-icon">🔔</span>
-                      <div class="nd-text">
-                        <strong>{{ n.titre }}</strong>
-                        <span>{{ n.message }}</span>
-                      </div>
-                    </div>
-                  }
-                }
+            <div class="nd-list">
+              @if (notificationService.notifications().length === 0) {
+              <p class="nd-empty">Aucune notification.</p>
+              } @else {
+              @for (n of notificationService.notifications().slice(0, 3); track n.id) {
+              <div class="nd-item" [class.unread]="!n.lue"
+                (click)="notificationService.marquerCommeLue(n.id).subscribe()">
+                <span class="nd-icon">🔔</span>
+                <div class="nd-text">
+                  <strong>{{ n.titre }}</strong>
+                  <span>{{ n.message }}</span>
+                </div>
               </div>
-
-              @if (notificationService.nonLuesCount() > 0) {
-                <button
-                  type="button"
-                  class="nd-footer-btn"
-                  (click)="notificationService.toutMarquerCommeLu().subscribe()"
-                >
-                  Tout marquer comme lu
-                </button>
+              }
               }
             </div>
+
+            @if (notificationService.nonLuesCount() > 0) {
+            <button type="button" class="nd-footer-btn" (click)="notificationService.toutMarquerCommeLu().subscribe()">
+              Tout marquer comme lu
+            </button>
+            }
+          </div>
           }
         </div>
 

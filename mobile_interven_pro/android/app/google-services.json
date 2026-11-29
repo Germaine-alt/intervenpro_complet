@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "471921093002",
+    "project_id": "interven-pro",
+    "storage_bucket": "interven-pro.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:471921093002:android:ae12f87bbe35b0892f8073",
+        "android_client_info": {
+          "package_name": "com.example.mobile_interven_pro"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCIwiKqptepXAVZEXgwapwzYthndGQj9NI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

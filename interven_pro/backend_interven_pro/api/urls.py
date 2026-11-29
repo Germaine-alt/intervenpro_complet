@@ -2,6 +2,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenBlacklistView, TokenRefreshView
 from .auth import ConnexionView
+from .views_recherche import RechercheView
 from .views import (
     AdresseClientViewSet, ClientViewSet, DevisPublicView, DevisViewSet, EntrepriseProfilView,
     EquipementViewSet, FacturePublicView, FactureViewSet, InscriptionView, InterventionViewSet,
@@ -14,6 +15,7 @@ from .views_auth import (
 from .views_pdf import (
     DevisPdfView, DevisPublicPdfView, FacturePdfView, FacturePublicPdfView, RapportPdfView,
 )
+from .views_appareils import AppareilPushView
 app_name = "api"
 
 router = DefaultRouter()
@@ -41,10 +43,13 @@ urlpatterns = [
          name="mot_de_passe_reinitialiser"),
     path("utilisateurs/<int:pk>/reinitialiser-mot-de-passe/", ReinitialiserMotDePasseUtilisateurView.as_view(),
          name="utilisateur_reinitialiser_mot_de_passe"),
-
+    path("auth/appareils/", AppareilPushView.as_view(), name="appareils"),
     # Entreprise et tableau de bord
     path("entreprise/profil/", EntrepriseProfilView.as_view(), name="entreprise_profil"),
     path("tableau-de-bord/", TableauDeBordView.as_view(), name="tableau_de_bord"),
+
+    # Recherche globale (barre de recherche du tableau de bord)
+    path("recherche/", RechercheView.as_view(), name="recherche"),
 
     # Pages publiques (lien partagé au client, sans compte)
     path("public/devis/<str:token>/", DevisPublicView.as_view(), name="devis_public"),

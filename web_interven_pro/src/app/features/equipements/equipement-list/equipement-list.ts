@@ -1,6 +1,8 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { skip } from 'rxjs';
 import { EquipementService } from '../../../core/services/equipement/equipement.service';
 import { ClientService } from '../../../core/services/client/client.service';
 import { ToastService } from '../../../core/services/toast/toast.service';
@@ -51,7 +53,17 @@ export class EquipementList implements OnInit {
     );
   });
 
+  constructor() {
+    // Recherche globale (barre du haut) : /equipements?q=... alors que la page est déjà ouverte
+    this.route.queryParamMap.pipe(skip(1), takeUntilDestroyed()).subscribe((p) => {
+      const q = p.get('q');
+      if (q) this.searchTerm.set(q);
+    });
+  }
+
   ngOnInit() {
+    const q = this.route.snapshot.queryParamMap.get('q');
+    if (q) this.searchTerm.set(q);
     this.chargerDonnees();
     // Si on arrive depuis "Ajouter équipement" d'une fiche client (?client=ID)
     const clientParam = Number(this.route.snapshot.queryParams['client']);

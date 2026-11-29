@@ -1,6 +1,8 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { forkJoin } from 'rxjs';
+import { ActivatedRoute } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { forkJoin, skip } from 'rxjs';
 import { FacturationService } from '../../../core/services/facturation/facturation.service';
 import { ClientService } from '../../../core/services/client/client.service';
 import { ToastService } from '../../../core/services/toast/toast.service';
@@ -19,6 +21,7 @@ export class PaiementList implements OnInit {
   private clientService = inject(ClientService);
   private dashboardService = inject(DashboardService);
   private toastService = inject(ToastService);
+  private route = inject(ActivatedRoute);
   private fb = inject(FormBuilder);
 
   paiements = signal<Paiement[]>([]);
@@ -101,7 +104,17 @@ export class PaiementList implements OnInit {
       .reduce((acc, p) => acc + (p.montant || 0), 0)
   );
 
+  constructor() {
+    // Recherche globale (barre du haut) : /paiements?q=... alors que la page est déjà ouverte
+    this.route.queryParamMap.pipe(skip(1), takeUntilDestroyed()).subscribe((p) => {
+      const q = p.get('q');
+      if (q) this.searchFilter.set(q);
+    });
+  }
+
   ngOnInit() {
+    const q = this.route.snapshot.queryParamMap.get('q');
+    if (q) this.searchFilter.set(q);
     this.chargerDonnees();
   }
 

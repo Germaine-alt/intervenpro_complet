@@ -24,6 +24,11 @@
           }
         </div>
 
+        <p style="font-size: 0.85rem; color: #6b7280; margin: 0.25rem 0 1rem;">
+          Votre compte n'a pas d'e-mail ? Demandez à votre gérant de réinitialiser votre mot de passe :
+          il vous remettra un mot de passe temporaire.
+        </p>
+
         <button type="submit" class="btn-primary" [disabled]="isLoading()">
           {{ isLoading() ? 'Envoi en cours...' : 'Recevoir le code' }}
         </button>
@@ -71,6 +76,10 @@
         <button type="submit" class="btn-primary" [disabled]="isLoading()">
           {{ isLoading() ? 'Validation...' : 'Réinitialiser le mot de passe' }}
         </button>
+
+        <p style="font-size: 0.85rem; color: #6b7280; margin: 0.85rem 0 0; text-align: center;">
+          Rien reçu ? Si votre compte n'a pas d'e-mail, demandez à votre gérant de réinitialiser votre mot de passe.
+        </p>
 
         <div style="text-align: center; margin-top: 0.85rem;">
           <button type="button" class="link-btn" (click)="step.set(1)">

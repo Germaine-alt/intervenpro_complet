@@ -109,8 +109,8 @@ class PhotoInterventionSerializer(TenantSerializerMixin, serializers.ModelSerial
 
     class Meta:
         model = PhotoIntervention
+        
         fields = ["id", "uuid_client", "type", "fichier", "legende", "created_at"]
-
     def create(self, validated_data):
         uuid_client = validated_data.get("uuid_client")
         if uuid_client:
@@ -132,7 +132,8 @@ class RapportInterventionSerializer(TenantSerializerMixin, serializers.ModelSeri
         model = RapportIntervention
         fields = [
             "id", "uuid_client", "diagnostic", "travaux_realises", "observations",
-            "signature", "redige_le", "soumis_le", "pdf", "pieces", "photos", "soumettre"
+            "signature", "nom_signataire", "redige_le", "soumis_le", "pdf", "pieces", "photos",
+            "soumettre"
         ]
         read_only_fields = ["soumis_le", "pdf"]
 

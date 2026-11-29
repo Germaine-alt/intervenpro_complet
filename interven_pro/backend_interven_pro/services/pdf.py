@@ -500,9 +500,10 @@ def pdf_rapport(rapport):
     signature = _image(rapport.signature, 70 * mm, 20 * mm, max_px=600)
     technicien = Table([[[_p("Technicien", S["petit"]), _p(str(rapport.technicien), S["gras"])]]],
                        colWidths=[80 * mm], hAlign="LEFT")
-    pied_signatures = Table(
-        [[technicien, _zone_signature("Signature du client", S, image=signature)]],
-        colWidths=[LARGEUR_UTILE / 2] * 2)
+    cellule_client = [_zone_signature("Signature du client", S, image=signature)]
+    if rapport.nom_signataire:
+        cellule_client += [Spacer(1, 2 * mm), _p(f"Signataire : {rapport.nom_signataire}", S["petit"])]
+    pied_signatures = Table([[technicien, cellule_client]], colWidths=[LARGEUR_UTILE / 2] * 2)
     pied_signatures.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"),
                                          ("LEFTPADDING", (0, 0), (-1, -1), 0),
                                          ("RIGHTPADDING", (0, 0), (-1, -1), 0)]))

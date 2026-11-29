@@ -1,6 +1,9 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { skip } from 'rxjs';
 import { FacturationService } from '../../../core/services/facturation/facturation.service';
 import { ToastService } from '../../../core/services/toast/toast.service';
 import { Facture } from '../../../core/models/facturation.model';
@@ -25,6 +28,7 @@ export type StatutFactureFilter =
 export class FacturationList implements OnInit {
   private facturationService = inject(FacturationService);
   private toastService = inject(ToastService);
+  private route = inject(ActivatedRoute);
 
   // États principaux
   factures = signal<Facture[]>([]);
@@ -106,7 +110,20 @@ export class FacturationList implements OnInit {
     return this.filteredFactures().slice(start, start + this.pageSize);
   });
 
+  constructor() {
+    // Recherche globale (barre du haut) : /factures?q=... alors que la page est déjà ouverte
+    this.route.queryParamMap.pipe(skip(1), takeUntilDestroyed()).subscribe((p) => {
+      const q = p.get('q');
+      if (q) {
+        this.searchQuery.set(q);
+        this.currentPage.set(1);
+      }
+    });
+  }
+
   ngOnInit(): void {
+    const q = this.route.snapshot.queryParamMap.get('q');
+    if (q) this.searchQuery.set(q);
     this.loadFactures();
   }
 

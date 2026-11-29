@@ -1,6 +1,8 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { skip } from 'rxjs';
 import { ClientService } from '../../../core/services/client/client.service';
 import { ToastService } from '../../../core/services/toast/toast.service';
 import { Client, Equipement } from '../../../core/models/client.model';
@@ -17,6 +19,7 @@ export class ClientList implements OnInit {
   private clientService = inject(ClientService);
   private toastService = inject(ToastService);
   private fb = inject(FormBuilder);
+  private route = inject(ActivatedRoute);
 
   clients = signal<Client[]>([]);
   selectedClient = signal<Client | null>(null);
@@ -53,7 +56,21 @@ export class ClientList implements OnInit {
       .reduce((acc, f) => acc + (f.montant_total - f.montant_paye), 0);
   });
 
+  constructor() {
+    // Recherche globale (barre du haut) : /clients?q=... alors que la page est déjà ouverte
+    this.route.queryParamMap.pipe(skip(1), takeUntilDestroyed()).subscribe((p) => {
+      const q = p.get('q');
+      if (q) {
+        this.searchTerm.set(q);
+        this.selectedClient.set(null);
+        this.chargerClients();
+      }
+    });
+  }
+
   ngOnInit() {
+    const q = this.route.snapshot.queryParamMap.get('q');
+    if (q) this.searchTerm.set(q);
     this.chargerClients();
   }
 
