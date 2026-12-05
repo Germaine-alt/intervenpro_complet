@@ -25,6 +25,7 @@
           <strong>{{ formatFcfa(s.prix_indicatif) }}</strong>
           @if (authService.isGerant()) {
             <button type="button" class="edit-btn" (click)="ouvrirEdition(s)" title="Modifier">✏️</button>
+            <button type="button" class="edit-btn" (click)="supprimer(s)" title="Supprimer">🗑</button>
           }
         </div>
       </div>

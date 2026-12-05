@@ -94,6 +94,17 @@ export class ServiceList implements OnInit {
     });
   }
 
+  supprimer(s: Service) {
+    if (!confirm(`Supprimer le service « ${s.nom} » ? Les anciens documents conservent leur libellé.`)) return;
+    this.catalogueApi.deleteService(s.id).subscribe({
+      next: () => {
+        this.toastService.success('Service supprimé.');
+        this.chargerServices();
+      },
+      error: (err) => this.toastService.error(err.error?.detail || 'Suppression impossible.'),
+    });
+  }
+
   formatFcfa(montant: number | null): string {
     if (!montant) return 'Sur devis';
     return new Intl.NumberFormat('fr-FR').format(montant) + ' F';

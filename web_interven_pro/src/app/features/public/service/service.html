@@ -1,0 +1,155 @@
+<!-- Page Header Start -->
+<div class="container-fluid page-header mb-5 py-5">
+    <div class="container">
+        <h1 class="display-3 text-white mb-3 animated slideInDown">Nos services</h1>
+        <nav aria-label="breadcrumb animated slideInDown">
+            <ol class="breadcrumb text-uppercase">
+                <li class="breadcrumb-item"><a class="text-white" routerLink="/">Accueil</a></li>
+                <li class="breadcrumb-item text-white active" aria-current="page">Nos services</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+<!-- Page Header End -->
+
+<div class="sv">
+<div class="wrap">
+
+<!-- Introduction -->
+<header class="intro">
+    <h2>Une plateforme complète pour vos interventions techniques.</h2>
+    <p>IntervenPro remplace les cahiers, les feuilles Excel et les conversations WhatsApp dispersées par un seul environnement numérique. De la première demande du client jusqu'à la facturation et au suivi des paiements, vos responsables, vos secrétaires et vos techniciens travaillent avec les mêmes informations, sur ordinateur comme sur smartphone.</p>
+</header>
+
+<!-- Les 3 produits -->
+<section class="produits" aria-label="Nos solutions">
+    <article class="prod">
+        <svg viewBox="0 0 400 200" role="img" aria-label="Tableau de bord web">
+            <rect x="50" y="26" width="300" height="156" rx="16" fill="#fff"/><rect x="50" y="26" width="300" height="28" rx="16" fill="#0f1f3d"/><rect x="50" y="42" width="300" height="12" fill="#0f1f3d"/>
+            <rect x="68" y="70" width="80" height="44" rx="10" fill="#3b7bf0"/><rect x="158" y="70" width="80" height="44" rx="10" fill="#e6ecfa"/><rect x="248" y="70" width="84" height="44" rx="10" fill="#3b7bf0"/>
+            <g fill="#3b7bf0"><rect x="68" y="136" width="24" height="34" rx="6"/><rect x="100" y="124" width="24" height="46" rx="6"/><rect x="132" y="132" width="24" height="38" rx="6"/></g>
+            <rect x="180" y="140" width="150" height="10" rx="5" fill="#e6ecfa"/><rect x="180" y="158" width="100" height="10" rx="5" fill="#e6ecfa"/>
+        </svg>
+        <div>
+            <h3>Application web de gestion</h3>
+            <p>Pour les gérants, secrétaires et superviseurs : clients, demandes, interventions, planning, devis, factures, paiements et statistiques.</p>
+            <a routerLink="/fonctionnalites" class="lien">En savoir plus</a>
+        </div>
+    </article>
+    <article class="prod">
+        <svg viewBox="0 0 400 200" role="img" aria-label="Application mobile technicien">
+            <rect x="138" y="12" width="124" height="176" rx="22" fill="#0f1f3d"/><rect x="146" y="20" width="108" height="160" rx="16" fill="#fff"/>
+            <rect x="158" y="36" width="84" height="22" rx="8" fill="#3b7bf0"/><rect x="158" y="66" width="84" height="34" rx="9" fill="#e6ecfa"/><rect x="158" y="108" width="84" height="34" rx="9" fill="#e6ecfa"/><rect x="158" y="152" width="84" height="16" rx="8" fill="#0f1f3d"/>
+            <path d="M320 40c-13 0-22 9-22 20 0 15 22 34 22 34s22-19 22-34c0-11-9-20-22-20z" fill="#3b7bf0"/><circle cx="320" cy="60" r="7" fill="#0f1f3d"/>
+            <path d="M60 150c30 0 40-40 74-40" fill="none" stroke="#0f1f3d" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
+        </svg>
+        <div>
+            <h3>Application mobile technicien</h3>
+            <p>Missions, itinéraire, diagnostic, photos et rapport d'intervention sur smartphone, avec un mode hors connexion.</p>
+            <a routerLink="/fonctionnalites" class="lien">En savoir plus</a>
+        </div>
+    </article>
+    <article class="prod">
+        <svg viewBox="0 0 400 200" role="img" aria-label="Espaces indépendants par entreprise">
+            <rect x="52" y="60" width="86" height="110" rx="14" fill="#3b7bf0"/><rect x="156" y="36" width="86" height="134" rx="14" fill="#3b7bf0"/><rect x="260" y="74" width="86" height="96" rx="14" fill="#fff"/>
+            <g fill="#0f1f3d" opacity=".75"><rect x="68" y="80" width="20" height="12" rx="3"/><rect x="100" y="80" width="20" height="12" rx="3"/><rect x="68" y="104" width="20" height="12" rx="3"/><rect x="100" y="104" width="20" height="12" rx="3"/><rect x="172" y="56" width="20" height="12" rx="3"/><rect x="204" y="56" width="20" height="12" rx="3"/><rect x="172" y="80" width="20" height="12" rx="3"/><rect x="204" y="80" width="20" height="12" rx="3"/><rect x="172" y="104" width="20" height="12" rx="3"/><rect x="204" y="104" width="20" height="12" rx="3"/><rect x="276" y="94" width="20" height="12" rx="3"/><rect x="308" y="94" width="20" height="12" rx="3"/></g>
+            <rect x="30" y="170" width="340" height="6" rx="3" fill="#0f1f3d" opacity=".5"/>
+        </svg>
+        <div>
+            <h3>Un espace pour chaque entreprise</h3>
+            <p>Plusieurs entreprises utilisent la même plateforme, chacune dans un espace indépendant, avec ses utilisateurs, ses rôles et ses données.</p>
+            <a routerLink="/fonctionnalites" class="lien">En savoir plus</a>
+        </div>
+    </article>
+</section>
+
+<!-- Les 6 fonctions -->
+<section class="fonctions" aria-labelledby="fn-titre">
+    <h2 id="fn-titre">Tout ce qu'il vous faut, au même endroit</h2>
+    <div class="grille">
+        @for (f of fonctions; track f.titre; let i = $index) {
+        <article class="fn" [class.alt]="i % 3 === 1">
+            <span class="pic"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="f.icone" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <h3>{{ f.titre }}</h3>
+            <p>{{ f.texte }}</p>
+        </article>
+        }
+    </div>
+</section>
+
+<!-- Parcours d'une prestation -->
+<section class="parcours" aria-labelledby="pc-titre">
+    <h2 id="pc-titre">Le parcours d'une prestation</h2>
+    <div class="pc-corps">
+        <div class="etapes" role="tablist" aria-label="Étapes">
+            @for (e of etapes; track e.titre; let i = $index) {
+            <button type="button" role="tab" class="etape" [class.on]="onglet() === i" [attr.aria-selected]="onglet() === i" (click)="choisir(i)">
+                <b>{{ i + 1 }}</b>
+                <span><strong>{{ e.titre }}</strong><em>{{ e.texte }}</em></span>
+            </button>
+            }
+        </div>
+        <div class="scene" role="tabpanel" aria-live="polite">
+            <svg viewBox="0 0 440 340" role="img" [attr.aria-label]="etapes[onglet()].titre">
+                <rect width="440" height="340" fill="#3b7bf0"/><circle cx="350" cy="70" r="110" fill="#3b7bf0" opacity=".9"/><circle cx="60" cy="310" r="130" fill="#0f1f3d" opacity=".35"/>
+                @switch (onglet()) {
+                @case (0) {
+                <rect x="60" y="60" width="230" height="200" rx="20" fill="#fff"/>
+                <rect x="82" y="84" width="130" height="14" rx="7" fill="#e6ecfa"/><rect x="82" y="112" width="180" height="14" rx="7" fill="#e6ecfa"/>
+                <rect x="82" y="148" width="90" height="34" rx="17" fill="#3b7bf0"/><rect x="182" y="148" width="90" height="34" rx="17" fill="#3b7bf0"/>
+                <circle cx="110" cy="226" r="16" fill="#0f1f3d"/><rect x="136" y="216" width="110" height="14" rx="7" fill="#0f1f3d" opacity=".7"/>
+                <rect x="290" y="150" width="110" height="140" rx="18" fill="#0f1f3d"/><circle cx="345" cy="196" r="22" fill="#3b7bf0"/><path d="M335 196l8 9 14-17" fill="none" stroke="#0f1f3d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="314" y="236" width="62" height="9" rx="4" fill="#fff" opacity=".8"/>
+                }
+                @case (1) {
+                <rect x="150" y="30" width="140" height="280" rx="28" fill="#0f1f3d"/><rect x="160" y="42" width="120" height="256" rx="20" fill="#fff"/>
+                <rect x="174" y="60" width="92" height="90" rx="12" fill="#e6ecfa"/><path d="M174 138l28-30 22 22 14-12 28 20v10H174z" fill="#3b7bf0"/><circle cx="246" cy="84" r="9" fill="#3b7bf0"/>
+                <rect x="174" y="164" width="92" height="12" rx="6" fill="#0f1f3d" opacity=".7"/><rect x="174" y="186" width="70" height="10" rx="5" fill="#4b5873" opacity=".4"/>
+                <rect x="174" y="250" width="92" height="30" rx="15" fill="#3b7bf0"/>
+                <path d="M340 150c-14 0-24 10-24 22 0 16 24 36 24 36s24-20 24-36c0-12-10-22-24-22z" fill="#fff"/><circle cx="340" cy="172" r="8" fill="#0f1f3d"/>
+                }
+                @case (2) {
+                <rect x="100" y="40" width="190" height="250" rx="18" fill="#fff"/>
+                <rect x="124" y="66" width="80" height="14" rx="7" fill="#0f1f3d"/><g fill="#e6ecfa"><rect x="124" y="100" width="142" height="10" rx="5"/><rect x="124" y="122" width="142" height="10" rx="5"/><rect x="124" y="144" width="142" height="10" rx="5"/></g>
+                <rect x="124" y="186" width="142" height="2" fill="#dce6f8"/><rect x="190" y="204" width="76" height="22" rx="8" fill="#3b7bf0"/>
+                <circle cx="330" cy="220" r="52" fill="#3b7bf0"/><circle cx="330" cy="220" r="38" fill="none" stroke="#0f1f3d" stroke-width="5"/><path d="M314 221l12 12 22-26" fill="none" stroke="#0f1f3d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                }
+                @case (3) {
+                <rect x="50" y="50" width="340" height="240" rx="22" fill="#fff"/>
+                <rect x="74" y="72" width="90" height="48" rx="12" fill="#3b7bf0"/><rect x="174" y="72" width="90" height="48" rx="12" fill="#e6ecfa"/><rect x="274" y="72" width="94" height="48" rx="12" fill="#0f1f3d"/>
+                <g fill="#3b7bf0"><rect x="84" y="200" width="38" height="70" rx="8"/><rect x="136" y="170" width="38" height="100" rx="8"/><rect x="188" y="186" width="38" height="84" rx="8"/><rect x="240" y="150" width="38" height="120" rx="8" fill="#3b7bf0"/><rect x="292" y="168" width="38" height="102" rx="8"/></g>
+                <polyline points="102,176 154,146 206,160 258,124 350,138" fill="none" stroke="#0f1f3d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                }
+                }
+            </svg>
+        </div>
+    </div>
+</section>
+
+<!-- Pourquoi -->
+<section class="pourquoi" aria-labelledby="pq-titre">
+    <h2 id="pq-titre">Ce qui distingue IntervenPro des autres outils</h2>
+    <div class="duo">
+        <article class="pq">
+            <h3>Conçue pour le marché togolais</h3>
+            <p>Montants en FCFA, paiements par TMoney et Flooz, application mobile Android en priorité et mode hors connexion pour les zones où le réseau est instable.</p>
+            <a routerLink="/tarifs" class="btn-sv">Voir les tarifs</a>
+        </article>
+        <article class="pq sombre">
+            <h3>Simple et adaptable à votre métier</h3>
+            <p>Vous configurez vos services, vos types d'intervention et vos équipements. Une intervention simple peut être créée directement, sans diagnostic ni devis préalable.</p>
+            <a routerLink="/metiers" class="btn-sv sun">Voir les métiers</a>
+        </article>
+    </div>
+</section>
+
+<!-- Appel final -->
+<section class="final">
+    <div>
+        <h2>Essayez IntervenPro 14 jours gratuitement.</h2>
+        <p>Créez votre espace, ajoutez vos clients et vos techniciens, et planifiez votre première intervention, sans engagement.</p>
+    </div>
+    <a routerLink="/inscription" class="btn-sv sun grand">Essai gratuit</a>
+</section>
+
+</div>
+</div>

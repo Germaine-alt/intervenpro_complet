@@ -1,0 +1,115 @@
+<!-- Page Header Start -->
+<div class="container-fluid page-header mb-5 py-5">
+    <div class="container">
+        <h1 class="display-3 text-white mb-3 animated slideInDown">FAQ</h1>
+        <nav aria-label="breadcrumb animated slideInDown">
+            <ol class="breadcrumb text-uppercase">
+                <li class="breadcrumb-item"><a class="text-white" routerLink="/">Accueil</a></li>
+                <li class="breadcrumb-item text-white active" aria-current="page">FAQ</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+<!-- Page Header End -->
+
+
+<!-- Introduction (design Service) -->
+<div class="tpl2">
+<div class="py-70 pb_90">
+   <div class="container ">
+      <div class="row text-left  ">
+         <div class="col-md-5">
+            <div class="service_left_text_top">
+               <h1>Questions <span class="font_style">fréquentes</span><br> Tout savoir sur<br> IntervenPro</h1>
+            </div>
+         </div>
+         <div class="col-md-7">
+            <div class="service_left_text_top">
+               <p>Retrouvez ici les réponses aux questions les plus posées sur le fonctionnement de la plateforme, les paiements, l'abonnement et la sécurité de vos données.</p>
+            </div>
+         </div>
+      </div>
+   </div>
+</div>
+</div>
+<!-- Fin introduction -->
+
+
+<!-- Questions (design À propos) -->
+<div class="container-xxl py-5">
+    <div class="container">
+        @for (g of groupes; track g.titre; let gi = $index) {
+            <div class="row g-5 mb-5">
+                <div class="col-lg-4 wow fadeInUp" data-wow-delay="0.1s">
+                    <h6 class="text-secondary text-uppercase">Catégorie {{ gi + 1 }}</h6>
+                    <h1 class="mb-4">{{ g.titre }}</h1>
+                    <p class="mb-0">{{ g.texte }}</p>
+                </div>
+                <div class="col-lg-8 wow fadeInUp" data-wow-delay="0.3s">
+                    <div class="accordion">
+                        @for (q of g.questions; track q.q; let i = $index) {
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button" type="button"
+                                        [class.collapsed]="!estOuvert(gi, i)"
+                                        [attr.aria-expanded]="estOuvert(gi, i)"
+                                        (click)="basculer(gi, i)">{{ q.q }}</button>
+                                </h2>
+                                <div class="accordion-collapse collapse" [class.show]="estOuvert(gi, i)">
+                                    <div class="accordion-body">{{ q.r }}</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<!-- Fin questions -->
+
+
+<!-- Question sans réponse (design À propos) -->
+<div class="container-xxl py-5">
+    <div class="container">
+        <div class="bg-primary d-flex align-items-center p-4">
+            <div class="d-flex flex-shrink-0 align-items-center justify-content-center bg-white" style="width: 60px; height: 60px;">
+                <i class="fab fa-whatsapp fa-2x text-primary"></i>
+            </div>
+            <div class="ms-3">
+                <p class="fs-5 fw-medium mb-2 text-white">Vous n'avez pas trouvé votre réponse ?</p>
+                <h3 class="m-0 text-secondary">+228 92 58 38 65</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Appel final (design Service) -->
+<div class="tpl2">
+<div class="our_partners_area ">
+   <div class="book_now_aera ">
+      <div class="container">
+         <div class="row book_now bg-new">
+            <div class="col-md-7 booking_text">
+               <span class="skew_14">
+                  <h4>Une autre question ?<br>
+                     Parlons de votre activité.
+                  </h4>
+                  <p>Écrivez-nous ou demandez une démonstration d'IntervenPro, adaptée à votre métier.</p>
+               </span>
+            </div>
+            <div class="col-md-5 p0 book_bottun">
+               <div class="col-md-6">
+               </div>
+               <div class="col-md-6">
+                  <div class="top-banner text-left">
+                     <a routerLink="/demo" class="btn btn-primary button_12"><span class="skew_14">DEMANDER UNE DÉMO</span></a>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+   </div>
+</div>
+</div>

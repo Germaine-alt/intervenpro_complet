@@ -422,6 +422,31 @@ def pdf_facture(facture):
     return _construire(story, f"Facture {numero}", ent.nom, f"{ent.nom} — Facture {numero}", filigrane)
 
 
+# --- Reçu de paiement ---------------------------------------------------
+def pdf_recu(paiement):
+    """Reçu remis au client pour un paiement enregistré sur une facture."""
+    S = _styles()
+    facture = paiement.facture
+    ent, client, devise = paiement.entreprise, facture.client, paiement.entreprise.devise
+    numero = f"REC-{paiement.pk:06d}"
+    infos = [("N°", numero), ("Date", _date(paiement.date_paiement)), ("Facture", facture.numero)]
+    story = [
+        _entete(ent, "REÇU DE PAIEMENT", infos, S), Spacer(1, 10 * mm),
+        _bloc_client("Reçu de", client, _adresse_principale(client), S), Spacer(1, 7 * mm),
+        _paires([("Mode de paiement", paiement.get_mode_display()),
+                 ("Référence", paiement.reference),
+                 ("Facture", facture.numero)], S, largeurs=(38 * mm, 100 * mm)),
+        Spacer(1, 6 * mm),
+        KeepTogether(_table_totaux([
+            ("Montant reçu", _montant(paiement.montant, devise), True),
+            ("Total facture", _montant(facture.montant_total, devise), False),
+            ("Déjà payé", _montant(facture.montant_paye, devise), False),
+            ("Reste à payer", _montant(facture.solde, devise), False),
+        ], S)),
+    ]
+    return _construire(story, f"Reçu {numero}", ent.nom, f"{ent.nom} — Reçu {numero}")
+
+
 # --- Rapport d'intervention -------------------------------------------
 def pdf_rapport(rapport):
     """PDF d'un rapport d'intervention : diagnostic, travaux, pièces (sans prix), photos, signature.

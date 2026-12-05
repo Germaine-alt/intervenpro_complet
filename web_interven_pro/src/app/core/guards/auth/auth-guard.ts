@@ -7,6 +7,10 @@ export const authGuard: CanActivateFn = (route, state) => {
   const router = inject(Router);
 
   if (authService.isAuthenticated()) {
+    // Le super admin n'a accès qu'à son espace : les écrans d'entreprise lui renverraient des 403
+    if (authService.isSuperAdmin() && !state.url.startsWith('/super-admin')) {
+      return router.createUrlTree(['/super-admin']);
+    }
     return true;
   }
 

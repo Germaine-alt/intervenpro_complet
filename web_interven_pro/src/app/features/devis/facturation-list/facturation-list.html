@@ -97,7 +97,7 @@
               <td class="client-cell">{{ $any(facture).client_nom || $any(facture).client?.nom }}</td>
               <td>{{ $any(facture).date_emission | date:'dd MMM yyyy' }}</td>
               <td>{{ $any(facture).date_echeance | date:'dd MMM yyyy' }}</td>
-              <td class="text-right font-semibold">{{ formatFCFA($any(facture).montant_ttc) }}</td>
+              <td class="text-right font-semibold">{{ formatFCFA($any(facture).montant_total) }}</td>
               <td class="text-right">{{ formatFCFA($any(facture).montant_paye) }}</td>
               <td class="text-right">
                 @if (getResteAPayer(facture) === 0) {
@@ -114,7 +114,7 @@
               <td class="actions-cell" (click)="$event.stopPropagation()">
                 <button title="Voir le détail" (click)="selectFacture(facture)">👁️</button>
                 <button title="Télécharger PDF" (click)="telechargerPdf(facture)">📄</button>
-                @if (getResteAPayer(facture) > 0 && $any(facture).statut !== 'ANNULEE') {
+                @if (getResteAPayer(facture) > 0 && $any(facture).statut !== 'annulee' && $any(facture).statut !== 'brouillon') {
                   <button title="Enregistrer un paiement" (click)="openPaymentModal(facture)">💳</button>
                 }
               </td>
@@ -160,15 +160,16 @@
 
         <div class="detail-actions">
           <button class="btn-outline" (click)="telechargerPdf(sel)">📥 PDF</button>
-          @if ($any(sel).statut === 'BROUILLON') {
+          @if ($any(sel).statut === 'brouillon') {
             <button class="btn-outline" (click)="emettreFacture(sel)">✈️ Émettre</button>
+            <button class="btn-danger-outline" (click)="supprimerFacture(sel)">🗑 Supprimer</button>
           }
-          @if (getResteAPayer(sel) > 0 && $any(sel).statut !== 'ANNULEE') {
+          @if (getResteAPayer(sel) > 0 && $any(sel).statut !== 'annulee' && $any(sel).statut !== 'brouillon') {
             <button class="btn-primary" (click)="openPaymentModal(sel)">
               💳 Enregistrer un paiement
             </button>
           }
-          @if ($any(sel).statut !== 'ANNULEE' && $any(sel).statut !== 'PAYEE') {
+          @if ($any(sel).statut !== 'annulee' && $any(sel).statut !== 'payee' && $any(sel).statut !== 'brouillon') {
             <button class="btn-danger-outline" (click)="annulerFacture(sel)">🚫 Annuler</button>
           }
         </div>
@@ -212,8 +213,8 @@
                   <td>{{ ligne.designation || ligne.description }}</td>
                   <td class="text-center">{{ ligne.quantite }}</td>
                   <td class="text-right">{{ formatFCFA(ligne.prix_unitaire) }}</td>
-                  <td class="text-right">{{ ligne.remise || 0 }}%</td>
-                  <td class="text-right font-semibold">{{ formatFCFA(ligne.montant_total || ligne.total) }}</td>
+                  <td class="text-right">{{ ligne.remise_pct || 0 }}%</td>
+                  <td class="text-right font-semibold">{{ formatFCFA(ligne.total_ligne) }}</td>
                 </tr>
               }
             </tbody>
@@ -221,17 +222,9 @@
 
           <!-- Bloc Totaux -->
           <div class="totals-box">
-            <div class="total-line">
-              <span>Sous-total</span>
-              <span>{{ formatFCFA($any(sel).montant_ht) }}</span>
-            </div>
-            <div class="total-line">
-              <span>TVA ({{ $any(sel).taux_tva || 18 }}%)</span>
-              <span>{{ formatFCFA($any(sel).montant_tva) }}</span>
-            </div>
             <div class="total-line grand-total">
-              <span>Total TTC</span>
-              <span>{{ formatFCFA($any(sel).montant_ttc) }}</span>
+              <span>Total</span>
+              <span>{{ formatFCFA($any(sel).montant_total) }}</span>
             </div>
             <div class="total-line">
               <span>Montant payé</span>
@@ -259,7 +252,7 @@
                 <tr>
                   <td>{{ p.date_paiement | date:'dd MMM yyyy' }}</td>
                   <td>{{ formatFCFA(p.montant) }}</td>
-                  <td>{{ p.mode_paiement }}</td>
+                  <td>{{ p.mode }}</td>
                   <td>{{ p.reference || '-' }}</td>
                 </tr>
               } @empty {
@@ -295,7 +288,7 @@
           <div class="modal-summary">
             <div class="summary-item">
               <span>Total facture</span>
-              <strong>{{ formatFCFA($any(modalFacture).montant_ttc) }}</strong>
+              <strong>{{ formatFCFA($any(modalFacture).montant_total) }}</strong>
             </div>
             <div class="summary-item">
               <span>Déjà payé</span>
@@ -323,10 +316,10 @@
             <div class="form-group">
               <label>Mode de paiement</label>
               <select name="mode_paiement" [(ngModel)]="paymentForm.mode_paiement">
-                <option value="MOBILE_MONEY">Mobile Money</option>
-                <option value="ESPECES">Espèces</option>
-                <option value="VIREMENT">Virement bancaire</option>
-                <option value="CHEQUE">Chèque</option>
+                <option value="mobile_money">Mobile Money</option>
+                <option value="especes">Espèces</option>
+                <option value="virement">Virement bancaire</option>
+                <option value="cheque">Chèque</option>
               </select>
             </div>
 

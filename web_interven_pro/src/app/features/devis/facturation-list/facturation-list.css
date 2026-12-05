@@ -190,6 +190,7 @@
   font-weight: 600;
 }
 .status-badge.payee { background: #dcfce7; color: #16a34a; }
+.status-badge.payee_partiellement,
 .status-badge.partiellement_payee { background: #fef3c7; color: #d97706; }
 .status-badge.impayee,
 .status-badge.en_retard { background: #fee2e2; color: #dc2626; }

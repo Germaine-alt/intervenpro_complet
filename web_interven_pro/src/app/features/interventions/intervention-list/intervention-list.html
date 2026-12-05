@@ -127,6 +127,9 @@
                 @if (inv.statut !== 'validee' && inv.statut !== 'annulee') {
                   <button type="button" (click)="ouvrirModalEdition(inv)" title="Modifier / Planifier">✏️</button>
                   <button type="button" (click)="ouvrirModaleAnnulation(inv)" title="Annuler">🚫</button>
+                  @if (inv.statut === 'nouvelle' || inv.statut === 'planifiee') {
+                    <button type="button" (click)="supprimerIntervention(inv)" title="Supprimer">🗑</button>
+                  }
                 }
               </td>
             </tr>

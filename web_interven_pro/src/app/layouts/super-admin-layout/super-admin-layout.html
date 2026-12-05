@@ -1,0 +1,48 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand" routerLink="/super-admin">
+      <img src="logo/intervenpro-logo-dark.png" alt="IntervenPro" class="brand-logo" />
+      <strong>Super<span>Admin</span></strong>
+    </div>
+
+
+    <nav>
+      <a routerLink="/super-admin" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="ico">⊞</span> Tableau de bord
+      </a>
+      <a routerLink="/super-admin/entreprises" routerLinkActive="active" class="nav-item">
+        <span class="ico">🏢</span> Entreprises
+      </a>
+      <a routerLink="/super-admin/abonnements" routerLinkActive="active" class="nav-item">
+        <span class="ico">🗂</span> Abonnements
+      </a>
+      <a routerLink="/super-admin/paiements" routerLinkActive="active" class="nav-item">
+        <span class="ico">🧾</span> Paiements d’abonnement
+      </a>
+      <button type="button" class="nav-item logout" (click)="logout()">
+        <span class="ico">⏻</span> Déconnexion
+      </button>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="search">
+        <span>🔍</span>
+        <input
+          type="text"
+          placeholder="Rechercher une entreprise…"
+          (keydown.enter)="recherche($any($event.target).value)"
+        />
+      </div>
+      <div class="profile">
+        <div class="avatar">{{ initials() }}</div>
+        <span>{{ nomAffiche() }}</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

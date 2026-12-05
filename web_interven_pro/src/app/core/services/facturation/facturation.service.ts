@@ -20,7 +20,7 @@ export class FacturationService {
   // --- DEVIS ---
 
   getDevis(statut = '') {
-    let params = new HttpParams().set('ordering', '-created_at');
+    let params = new HttpParams().set('ordering', '-created_at').set('page_size', '200');
     if (statut) params = params.set('statut', statut);
     return this.http.get<PaginatedResponse<Devis>>(`${this.apiUrl}/devis/`, { params });
   }
@@ -39,12 +39,29 @@ export class FacturationService {
     return this.http.post<Devis>(`${this.apiUrl}/devis/`, payload);
   }
 
+  updateDevis(
+    id: number,
+    payload: Partial<{
+      client: number;
+      intervention: number | null;
+      date_validite: string | null;
+      conditions: string;
+      lignes: LigneDocument[];
+    }>
+  ) {
+    return this.http.patch<Devis>(`${this.apiUrl}/devis/${id}/`, payload);
+  }
+
+  deleteDevis(id: number) {
+    return this.http.delete(`${this.apiUrl}/devis/${id}/`);
+  }
+
   changerStatutDevis(id: number, action: 'envoyer' | 'accepter' | 'refuser') {
     return this.http.post<Devis>(`${this.apiUrl}/devis/${id}/${action}/`, {});
   }
 
   transformerDevisEnFacture(id: number) {
-    return this.http.post<Facture>(`${this.apiUrl}/devis/${id}/transformer-en-facture/`, {});
+    return this.http.post<Facture>(`${this.apiUrl}/devis/${id}/transformer-facture/`, {});
   }
 
   telechargerDevisPdf(id: number) {
@@ -54,13 +71,17 @@ export class FacturationService {
   // --- FACTURES ---
 
   getFactures(statut = '') {
-    let params = new HttpParams().set('ordering', '-created_at');
+    let params = new HttpParams().set('ordering', '-created_at').set('page_size', '200');
     if (statut) params = params.set('statut', statut);
     return this.http.get<PaginatedResponse<Facture>>(`${this.apiUrl}/factures/`, { params });
   }
 
   getFactureById(id: number) {
     return this.http.get<Facture>(`${this.apiUrl}/factures/${id}/`);
+  }
+
+  deleteFacture(id: number) {
+    return this.http.delete(`${this.apiUrl}/factures/${id}/`);
   }
 
   emettreFacture(id: number) {
@@ -79,7 +100,7 @@ export class FacturationService {
 
   getPaiements() {
     return this.http.get<PaginatedResponse<Paiement>>(
-      `${this.apiUrl}/paiements/?ordering=-date_paiement`
+      `${this.apiUrl}/paiements/?ordering=-date_paiement&page_size=200`
     );
   }
 

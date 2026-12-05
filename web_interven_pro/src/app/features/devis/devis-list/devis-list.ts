@@ -245,6 +245,18 @@ export class DevisList implements OnInit {
     });
   }
 
+  supprimerDevis(devis: Devis) {
+    if (!confirm(`Supprimer le devis ${devis.numero} ?`)) return;
+    this.devisService.deleteDevis(devis.id).subscribe({
+      next: () => {
+        this.toastService.success('Devis supprimé.');
+        this.selectedDevis.set(null);
+        this.chargerTout();
+      },
+      error: (err) => this.toastService.error(err.error?.detail || 'Suppression impossible.'),
+    });
+  }
+
   telechargerPdf(devis: Devis) {
     this.devisService.telechargerDevisPdf(devis.id).subscribe({
       next: (blob) => {

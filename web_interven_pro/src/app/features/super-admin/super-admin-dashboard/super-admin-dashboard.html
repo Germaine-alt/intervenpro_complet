@@ -1,0 +1,88 @@
+<h1>Tableau de bord administrateur</h1>
+<p class="sub">Vue d’ensemble de la plateforme IntervenPro.</p>
+
+@if (chargement()) {
+  <p class="empty">Chargement…</p>
+} @else if (erreur()) {
+  <p class="empty">Impossible de charger le tableau de bord. Réessayez dans un instant.</p>
+} @else if (data(); as d) {
+  <div class="kpis">
+    <div class="card kpi"><div class="badge b-blue">🏢</div><div><strong>{{ d.kpis.total }}</strong><small>Entreprises inscrites</small></div></div>
+    <div class="card kpi"><div class="badge b-green">✅</div><div><strong>{{ d.kpis.actives }}</strong><small>Entreprises actives</small></div></div>
+    <div class="card kpi"><div class="badge b-sky">🕒</div><div><strong>{{ d.kpis.essai }}</strong><small>En période d’essai</small></div></div>
+    <div class="card kpi"><div class="badge b-red">⏸</div><div><strong>{{ d.kpis.suspendues_ou_expirees }}</strong><small>Suspendues ou expirées</small></div></div>
+  </div>
+
+  <div class="row row-top">
+    <div class="card">
+      <h3>Évolution des inscriptions</h3>
+      <svg class="chart" [attr.viewBox]="'0 0 ' + W + ' ' + H" role="img" aria-label="Évolution du nombre d’entreprises inscrites">
+        @for (t of courbe().ticks; track t.y) {
+          <line class="grid" x1="34" [attr.x2]="W - 14" [attr.y1]="t.y" [attr.y2]="t.y" />
+          <text x="28" [attr.y]="t.y + 3" text-anchor="end">{{ t.v }}</text>
+        }
+        <polyline class="line" [attr.points]="courbe().ligne" />
+        @for (p of courbe().points; track p.label) {
+          <circle class="dot" [attr.cx]="p.x" [attr.cy]="p.y" r="4"><title>{{ p.total }} entreprises</title></circle>
+          <text [attr.x]="p.x" [attr.y]="H - 8" text-anchor="middle">{{ p.label }}</text>
+        }
+      </svg>
+    </div>
+
+    <div class="card">
+      <h3>Répartition par statut</h3>
+      <div class="donut-wrap">
+        <div class="donut" [style.background]="donut()">
+          <div class="hole"><div><strong>{{ d.kpis.total }}</strong><br /><small>Total</small></div></div>
+        </div>
+        <ul class="legend">
+          <li><span class="dot-c c-green"></span>Actives <b>{{ d.repartition.actives }}</b></li>
+          <li><span class="dot-c c-blue"></span>Essai gratuit <b>{{ d.repartition.essai }}</b></li>
+          <li><span class="dot-c c-orange"></span>Suspendues / expirées <b>{{ d.repartition.suspendues_ou_expirees }}</b></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="row row-bottom">
+    <div class="card">
+      <h3>Dernières inscriptions</h3>
+      @if (d.dernieres_inscriptions.length === 0) {
+        <p class="empty">Aucune inscription pour le moment.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Entreprise</th><th>Responsable</th><th>Date d’inscription</th><th>Statut</th></tr></thead>
+            <tbody>
+              @for (e of d.dernieres_inscriptions; track e.id) {
+                <tr>
+                  <td><strong>{{ e.nom }}</strong></td>
+                  <td class="muted">{{ e.responsable || '—' }}</td>
+                  <td>{{ e.created_at | date: 'dd/MM/yyyy' }}</td>
+                  <td><span class="pill" [class]="'pill s-' + e.statut">{{ statutLabel(e.statut) }}</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+
+    <div class="card">
+      <h3>Événements récents</h3>
+      @if (d.evenements_recents.length === 0) {
+        <p class="empty">Aucun événement.</p>
+      } @else {
+        <ul class="events">
+          @for (ev of d.evenements_recents; track $index) {
+            <li>
+              <span class="dot-c" [class]="'dot-c e-' + ev.type"></span>
+              <span>{{ ev.texte }}</span>
+              <span class="date">{{ ev.date | date: 'dd/MM/yyyy' }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </div>
+}

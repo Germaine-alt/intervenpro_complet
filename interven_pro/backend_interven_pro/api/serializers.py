@@ -59,8 +59,16 @@ class AdresseClientSerializer(TenantSerializerMixin, serializers.ModelSerializer
         return adresse
 
 
+class AdresseClientInlineSerializer(serializers.ModelSerializer):
+    """Adresse envoyée ou renvoyée à l'intérieur d'un client (sans champ « client »)."""
+    class Meta:
+        model = AdresseClient
+        fields = ["id", "libelle", "adresse", "quartier", "ville", "latitude", "longitude", "principale"]
+        read_only_fields = ["id"]
+
+
 class ClientSerializer(TenantSerializerMixin, serializers.ModelSerializer):
-    adresses = AdresseClientSerializer(many=True, read_only=True)
+    adresses = AdresseClientInlineSerializer(many=True, required=False)
 
     class Meta:
         model = Client
@@ -74,6 +82,44 @@ class ClientSerializer(TenantSerializerMixin, serializers.ModelSerializer):
         if qs.exists():
             raise serializers.ValidationError("Un client possède déjà ce numéro de téléphone.")
         return value.strip()
+
+    def _ecrire_adresses(self, client, adresses):
+        """La 1re adresse reçue met à jour l'adresse principale existante (ou la crée) ;
+        les suivantes sont ajoutées. Il reste toujours exactement une adresse principale."""
+        if not adresses:
+            return
+        existante = client.adresses.order_by("-principale", "id").first()
+        premiere = None
+        for i, donnees in enumerate(adresses):
+            if i == 0 and existante:
+                for champ, valeur in donnees.items():
+                    setattr(existante, champ, valeur)
+                existante.save()
+                adresse = existante
+            else:
+                adresse = AdresseClient.objects.create(
+                    entreprise=client.entreprise, client=client, **donnees)
+            if i == 0:
+                premiere = adresse
+        if premiere.principale:
+            client.adresses.exclude(pk=premiere.pk).update(principale=False)
+        elif not client.adresses.filter(principale=True).exists():
+            premiere.principale = True
+            premiere.save(update_fields=["principale"])
+
+    @transaction.atomic
+    def create(self, validated_data):
+        adresses = validated_data.pop("adresses", [])
+        client = super().create(validated_data)
+        self._ecrire_adresses(client, adresses)
+        return client
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        adresses = validated_data.pop("adresses", None)
+        client = super().update(instance, validated_data)
+        self._ecrire_adresses(client, adresses)
+        return client
 
 
 class EquipementSerializer(TenantSerializerMixin, serializers.ModelSerializer):
@@ -109,8 +155,9 @@ class PhotoInterventionSerializer(TenantSerializerMixin, serializers.ModelSerial
 
     class Meta:
         model = PhotoIntervention
-        
-        fields = ["id", "uuid_client", "type", "fichier", "legende", "created_at"]
+        fields = ["id", "uuid_client", "type", "fichier", "legende", "created_at", "rapport"]
+        read_only_fields = ["rapport", "created_at"]
+
     def create(self, validated_data):
         uuid_client = validated_data.get("uuid_client")
         if uuid_client:
@@ -281,11 +328,12 @@ class LigneDevisSerializer(TenantSerializerMixin, serializers.ModelSerializer):
 
 class DevisSerializer(TenantSerializerMixin, serializers.ModelSerializer):
     lignes = LigneDevisSerializer(many=True)
+    client_nom = serializers.CharField(source="client.nom", read_only=True)
 
     class Meta:
         model = Devis
-        fields = ["id", "numero", "client", "intervention", "statut", "date_emission", "date_validite", "montant_total", "conditions", "token_public", "lignes"]
-        read_only_fields = ["numero", "montant_total", "date_emission", "token_public"]
+        fields = ["id", "numero", "client", "client_nom", "intervention", "statut", "date_emission", "date_validite", "montant_total", "conditions", "token_public", "lignes"]
+        read_only_fields = ["numero", "statut", "montant_total", "date_emission", "token_public"]
 
     @transaction.atomic
     def create(self, validated_data):
@@ -328,8 +376,8 @@ class LigneFactureSerializer(TenantSerializerMixin, serializers.ModelSerializer)
 class PaiementSerializer(TenantSerializerMixin, serializers.ModelSerializer):
     class Meta:
         model = Paiement
-        fields = ["id", "facture", "montant", "mode", "date_paiement", "reference", "created_at"]
-        read_only_fields = ["facture"]
+        fields = ["id", "facture", "montant", "mode", "date_paiement", "reference", "enregistre_par", "created_at"]
+        read_only_fields = ["facture", "enregistre_par"]
 
     def validate_montant(self, value):
         if value <= 0:
@@ -341,11 +389,12 @@ class FactureSerializer(TenantSerializerMixin, serializers.ModelSerializer):
     lignes = LigneFactureSerializer(many=True)
     paiements = PaiementSerializer(many=True, read_only=True)
     solde = serializers.IntegerField(read_only=True)
+    client_nom = serializers.CharField(source="client.nom", read_only=True)
 
     class Meta:
         model = Facture
         fields = [
-            "id", "numero", "client", "intervention", "devis", "statut",
+            "id", "numero", "client", "client_nom", "intervention", "devis", "statut",
             "date_emission", "date_echeance", "montant_total", "montant_paye",
             "solde", "motif_annulation", "token_public", "lignes", "paiements"
         ]

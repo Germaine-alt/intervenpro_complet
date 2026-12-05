@@ -1,0 +1,180 @@
+<!-- Page Header Start (design « À propos ») -->
+<div class="container-fluid page-header mb-5 py-5">
+    <div class="container">
+        <h1 class="display-3 text-white mb-3 animated slideInDown">Fonctionnalités</h1>
+        <nav aria-label="breadcrumb animated slideInDown">
+            <ol class="breadcrumb text-uppercase">
+                <li class="breadcrumb-item"><a class="text-white" routerLink="/">Accueil</a></li>
+                <li class="breadcrumb-item text-white active" aria-current="page">Fonctionnalités</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+<!-- Page Header End -->
+
+<!-- Les problèmes que nous résolvons (cartes, design « Services ») -->
+<div class="st">
+    <div class="py-70">
+        <div class="container">
+            <div class="row text-center mb-60">
+                <div class="title">
+                    <h1>Les problèmes<br>que nous résolvons</h1>
+                    <p>Ce qui change avec IntervenPro</p>
+                </div>
+            </div>
+            <div class="row">
+                @for (p of problemes; track p.titre) {
+                <div class="who_we_area col-md-4 col-sm-6 mt_20">
+                    <div class="services-service h-100">
+                        <div class="icone-module"><i class="fa {{ p.icone }}"></i></div>
+                        <h2 class="unify_about">{{ p.titre }}</h2>
+                        <p class="mb-3">{{ p.probleme }}</p>
+                        <p><strong><i class="fa fa-check me-2"></i>{{ p.solution }}</strong></p>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chiffres du cahier des charges (bandeau sombre, design « À propos ») -->
+<div class="container-fluid fact bg-dark my-5 py-5">
+    <div class="container">
+        <div class="row g-4">
+            @for (c of chiffres; track c.texte; let i = $index) {
+            <div class="col-md-6 col-lg-3 text-center wow fadeIn" [attr.data-wow-delay]="(0.1 + i * 0.2) + 's'">
+                <i class="fa {{ c.icone }} fa-2x text-white mb-3"></i>
+                <h2 class="text-white mb-2">{{ c.valeur }}</h2>
+                <p class="text-white mb-0">{{ c.texte }}</p>
+            </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="st">
+
+    <!-- Toutes les fonctionnalités (cartes, design « Services ») -->
+    <div class="py-70" id="modules">
+        <div class="container">
+            <div class="row text-center mb-60">
+                <div class="title">
+                    <h1>Toutes les<br>fonctionnalités</h1>
+                    <p>Module par module</p>
+                </div>
+            </div>
+            <div class="row">
+                @for (m of modules; track m.id) {
+                <div class="who_we_area col-md-4 col-sm-6 px_10 mt_20" [id]="m.id">
+                    <div class="service-about-services h-100">
+                        <div class="icone-module"><i class="fa {{ m.icone }}"></i></div>
+                        <h2 class="unify_about">{{ m.titre }}</h2>
+                        <p class="module-resume">{{ m.resume }}</p>
+                        <ul class="module-list">
+                            @for (p of m.points; track p) {
+                            <li><i class="fa fa-check"></i>{{ p }}</li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+ 
+    <!-- Processus principal (onglets, design « Services ») -->
+    <section class="py-70">
+        <div class="container">
+            <div class="row text-center mb-60">
+                <div class="title">
+                    <h1>Le processus principal</h1>
+                    <p>De l'appel du client à la facture payée</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-lg-12 col-md-12 col-sm-8 col-xs-12 bhoechie-tab-container">
+                    <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 bhoechie-tab py-0">
+                        @for (t of onglets; track t.titre; let i = $index) {
+                        <div class="bhoechie-tab-content" [class.active]="onglet() === i">
+                            <div class="col-md-12 py-0">
+                                <img [src]="t.image" [alt]="t.titre">
+                            </div>
+                        </div>
+                        }
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 bhoechie-tab-menu tabs_box_s">
+                        <div class="list-group">
+                            @for (t of onglets; track t.titre; let i = $index) {
+                            <a href="#" class="list-group-item" [class.active]="onglet() === i" (click)="choisir(i, $event)">
+                                <img src="/temp2/images/tabs_icone.png" alt="" class="fitter">
+                                <h1 class="left-tabs-text">{{ t.titre }}</h1>
+                                <p>{{ t.texte }}</p>
+                            </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Utilisateurs et rôles (cartes équipe, design « À propos ») -->
+<div class="container-xxl py-5" id="roles">
+    <div class="container">
+        <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
+            <h6 class="text-secondary text-uppercase">Utilisateurs et rôles</h6>
+            <h1 class="mb-5">Chacun voit ce dont il a besoin</h1>
+        </div>
+        <div class="row g-4 justify-content-center">
+    @for (r of roles; track r.titre; let i = $index) {
+            <div class="col-lg-3 col-md-6 wow fadeInUp" [attr.data-wow-delay]="(0.1 + i * 0.2) + 's'">
+                <div class="team-item">
+                    <div class="position-relative overflow-hidden">
+                        <img class="img-fluid" [src]="'/vitrine/img/team-' + (i + 1) + '.png'" [alt]="r.titre">
+                    </div>
+                    <div class="team-text">
+                        <div class="bg-light">
+                            <h5 class="fw-bold mb-0">{{ r.titre }}</h5>
+                            <small>{{ r.resume }}</small>
+                        </div>
+                        <div class="bg-primary">
+                            <span class="btn btn-square mx-1"><i class="fa {{ r.icone }}"></i></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            }
+        </div>
+        <p class="text-center mt-4 mb-0">Le client n'a pas de compte : il reçoit son devis, sa facture ou son rapport par lien ou en PDF, par WhatsApp ou e-mail.</p>
+    </div>
+</div>
+
+<div class="st">
+
+    <!-- Règles de gestion et sécurité (cartes, design « Services ») -->
+    <div class="py-70">
+        <div class="container">
+            <div class="row text-center mb-60">
+                <div class="title">
+                    <h1>Règles de gestion<br>et sécurité</h1>
+                    <p>Ce que la plateforme garantit</p>
+                </div>
+            </div>
+            <div class="row">
+                @for (g of garanties; track g.titre) {
+                <div class="who_we_area col-md-4 col-sm-6 px_10 mt_20">
+                    <div class="service-about-services h-100">
+                        <div class="icone-module"><i class="fa {{ g.icone }}"></i></div>
+                        <h2 class="unify_about">{{ g.titre }}</h2>
+                        <p>{{ g.texte }}</p>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    
+</div>

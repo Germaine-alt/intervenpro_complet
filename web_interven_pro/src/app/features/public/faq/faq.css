@@ -1,0 +1,498 @@
+/* Sections « template intechnic » (public/temp2) : toutes les règles sont limitées à .tpl2,
+   les sections du template Plumberz de la même page ne sont donc pas affectées. */
+
+.tpl2 {
+  font-family: 'Open Sans', sans-serif;
+}
+
+.tpl2 p {
+  font-family: 'Open Sans', sans-serif;
+  line-height: 26px;
+  color: #555555;
+  margin: 0;
+  font-size: 16px;
+}
+
+.tpl2 .btn {
+ padding: 18px 28px;
+    
+    font-size:18px;
+    font-weight: 500;
+    border-radius:5px;
+    text-decoration: none !important;
+    display: inline-block;
+    border: 0;
+    color: #222222;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 2;
+    -webkit-transform: skew(-8deg);
+ -moz-transform: skew(-8deg);
+ -o-transform: skew(-8deg);
+}
+.tpl2 .btn-default {
+ background: #3b7bf0 !important;
+    background-image: linear-gradient(to right top ,#3b7bf0,#3b7bf0,#3b7bf08f,#3b7bf0 ,#3b7bf0b0 )!important;
+    color: #fff !important;
+}
+.tpl2 .btn-default:before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+        background:#000 !important;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    display: block;
+    right: 0;
+    transform: scaleY(0);
+    transform-origin: 50%;
+    transition-property: transform;
+    transition-duration: 0.3s;
+    transition-timing-function: ease-out;
+}
+.tpl2 .btn-default:hover:before,
+.tpl2 .btn-default:focus:before {
+    transform: scaleY(1);
+    color: #fff!important;
+    border-radius: 5px;
+}
+.tpl2 .btn-default:hover .skew_14 {
+  color:#fff;
+}
+.tpl2 .btn-primary {
+   background: #3b7bf0 !important;
+    color: #fff !important;
+}
+.tpl2 .btn-primary:before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    background:#3b7bf0 !important;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    display: block;
+    right: 0;
+    transform: scaleY(0);
+    transform-origin: 50%;
+    transition-property: transform;
+    transition-duration: 0.3s;
+    transition-timing-function: ease-out;
+}
+.tpl2 .btn-primary:hover:before,
+.tpl2 .btn-primary:focus:before {
+    transform: scaleY(1);
+    color: #fff !important;
+    border-radius: 5px;
+}
+.tpl2 .btn_text_cap {
+  text-transform: capitalize !important;
+  font-size: 20px;
+padding: 12px 28px;
+}
+.tpl2 .title {
+  text-align: center;
+  text-transform: uppercase;
+}
+.tpl2 .title h2 {
+    font-size: 30px;
+    color: #99a9bb;
+ 
+    font-weight: 550;
+    text-transform: capitalize;
+}
+.tpl2 .title h4 {
+
+  color: #555555;
+  padding-top: 55px;
+}
+.tpl2 .title h1 {
+    font-size: 35px;
+    font-weight: 700;
+    color: #0f1f3d;
+    line-height: 50px;
+    text-transform: capitalize;
+}
+.tpl2 .title h2 {
+    font-size:40px;
+    padding-top: 120px;
+    padding-bottom: 25px;
+    font-weight: 900;
+    color: #0f1f3d;
+    line-height: 50px;
+    text-transform:uppercase;
+}
+.tpl2 .title h3 {
+    font-size:40px;
+    padding-bottom: 25px;
+    font-weight: 900;
+    color: #0f1f3d;
+    line-height: 50px;
+    text-transform:uppercase;
+}
+.tpl2 .p0 {
+  padding: 0;
+}
+.tpl2 h1,
+.tpl2 h2,
+.tpl2 h3,
+.tpl2 h4,
+.tpl2 h5,
+.tpl2 h6 {
+    font-weight: 700;
+}
+.tpl2 body section.row,
+.tpl2 body header.row,
+.tpl2 body footer.row {
+  margin: 0;
+  font-family: 'Open Sans', sans-serif;
+}
+.tpl2 .btn {
+  outline: none;
+  transition: all 300ms linear 0s;
+}
+.tpl2 .btn:before,
+.tpl2 .btn:after {
+  transition: all 300ms linear 0s;
+}
+.tpl2 .btn:focus,
+.tpl2 .btn:hover {
+  outline: none;
+  text-decoration: none;
+  transition: all 300ms linear 0s;
+}
+.tpl2 img {
+    vertical-align: middle;
+    max-width: 100%;
+}
+.tpl2 .py-70 {
+  padding: 70px 0px;
+}
+.tpl2 .pb_90 {
+  padding-bottom:100px;
+}
+.tpl2 .mb-60 {
+  margin-bottom: 60px;
+}
+.tpl2 .unify_about {
+  font-weight: 700;
+    font-size: 20px;
+  margin-top: 30px;
+  margin-bottom: 25px;
+    color: #0f1f3d;
+}
+.tpl2 .title p {
+    font-size: 18px;
+    line-height: 30px;
+    color: #868e92;
+    font-weight: 500;
+    text-transform: capitalize;
+    margin-top: 25px;
+}
+.tpl2 .about_row {
+  margin-top:100px;
+}
+.tpl2 .list-group-item span {
+  font-size: 20px; 
+  color:#90a0b4 !important;
+  margin-left: 30px;
+font-weight: 700;
+}
+.tpl2 .list-group-item {
+ 
+  text-align: left;
+margin-left: 25px;
+}
+.tpl2 div.bhoechie-tab-container {
+  z-index: 10;
+  padding: 0 !important;
+  margin-top: 20px;
+  
+  
+  background-clip: padding-box;
+  opacity: 0.97;
+  filter: alpha(opacity=97);
+}
+.tpl2 div.bhoechie-tab-menu {
+  padding-right: 0;
+  padding-left: 0;
+  padding-bottom: 0;
+}
+.tpl2 div.bhoechie-tab-menu div.list-group {
+  margin-bottom: 0;
+}
+.tpl2 div.bhoechie-tab-menu div.list-group>a.active,
+.tpl2 div.bhoechie-tab-menu div.list-group>a.active span {
+  background-color:transparent;
+  color:#0f1f3d !important;
+}
+.tpl2 div.bhoechie-tab div.bhoechie-tab-content:not(.active) {
+  display: none;
+}
+.tpl2 .bhoechie-tab-content h2 {
+    font-size: 28px;
+    color: #0f1f3d;
+    font-weight: 700;
+    padding: 50px 0px;
+}
+.tpl2 .bhoechie-tab-content {
+  position: relative;
+}
+.tpl2 .bhoechie-tab-content p {
+    font-size: 20px;
+    line-height: 35px;
+    color: #90a0b4;
+    padding-bottom: 25px;
+}
+.tpl2 .our_partners_area .partners {
+  padding-top: 50px;
+  padding-bottom: 50px;
+      text-align: center;
+}
+.tpl2 .our_partners_area .book_now_aera {
+  
+  padding: 50px 0;
+}
+.tpl2 .our_partners_area .book_now_aera .book_now .booking_text {
+  padding-top: 8px;
+}
+.tpl2 .our_partners_area .book_now_aera .book_now .booking_text h4 {
+ 
+  color: #0f1f3d;
+    line-height: 30px;
+    font-size: 20px;
+    font-weight: 600;
+}
+.tpl2 .our_partners_area .book_now_aera .book_now .booking_text p {
+    color: #0f1f3d;
+    font-size: 16px;
+    padding-top: 20px;
+}
+.tpl2 .bg-new {
+  background:#e6ecfa !important;
+  padding:20px;
+      -webkit-transform: skew(-8deg);
+    -moz-transform: skew(-8deg);
+    -o-transform: skew(-8deg);
+        border-radius: 20px;
+}
+.tpl2 .skew_14 {
+  display: block;
+  transform:skew(8deg);
+-webkit-transform: skew(8deg);
+    -moz-transform: skew(8deg);
+    -o-transform: skew(8deg);
+}
+.tpl2 .button_12 {
+  padding:12px 28px !important;
+  background:#3b7bf0 !important;
+}
+.tpl2 .top-banner {
+    margin-top: 45px;
+    margin-bottom: 40px;
+}
+.tpl2 .px_10 {
+  padding:0px 10px !important;
+}
+.tpl2 .mt_20 {
+  margin-top: 20px;
+}
+.tpl2 .font_style {font-style: italic; font-weight:600;
+}
+.tpl2 .service_left_text_top  h1 {
+    font-size: 35px;
+    margin-top: 20px;
+    color: #0f1f3d;
+    font-weight:700;
+    line-height:50px;
+}
+.tpl2 .service_left_text_top p {
+    font-size: 20px;
+    color: #b4becc;
+    line-height: 35px;
+    margin-top: 25px;
+}
+.tpl2 .services-service {
+    transition-duration:0.5s;
+    padding: 40px 25px;
+    box-shadow: 5px 8px 50px #cececead;
+}
+.tpl2 .services-service p {
+    font-size: 19px;
+    line-height: 1.7em;
+    color: #97a6b9;
+    margin-bottom: 30px;
+}
+.tpl2 .services-service:hover p {
+  color:#fff;
+}
+.tpl2 .services-service:hover .unify_about {
+  color:#fff !important;
+}
+.tpl2 .services-service:hover {
+  background:#0f1f3d;
+  transition-duration:1s;
+}
+.tpl2 .services-service:hover .btn-default {
+  background:#fff !important;
+  color:#000 !important;
+}
+.tpl2 .service-about-services {
+    transition-duration: 1s;
+    padding: 40px 25px;
+}
+.tpl2 .service-about-services:hover {
+
+box-shadow: 5px 8px 50px #cececead;
+}
+.tpl2 .service-about-services p {
+    font-size: 19px;
+    line-height: 1.7em;
+    color: #97a6b9;
+    margin-bottom: 30px;
+}
+.tpl2 div.bhoechie-tab-menu div.list-group>a.active,
+.tpl2 div.bhoechie-tab-menu div.list-group>a.active .left-tabs-text {
+  background-color:  #0f1f3d;
+  color: #ffffff !important;
+}
+.tpl2 div.bhoechie-tab-menu div.list-group>a.active:before {
+  content: '';
+  position: absolute;
+  left:-20px;
+  top: 50%;
+  margin-top: -13px;
+  border-left:0;
+ border-bottom: 15px solid transparent;
+    border-top: 15px solid transparent;
+    border-right: 15px solid #0f1f3d;
+    border-left: 5px solid transparent;
+}
+.tpl2 .tabs_box_s .list-group-item {
+  margin-left: 0px;
+  padding:10px;
+}
+.tpl2 .left-tabs-text {
+  font-size: 20px;
+  font-weight: 600;
+  color: #0f1f3d;
+  margin:15px 0px;
+}
+.tpl2 .tabs_box_s p {
+    font-size: 17px;
+    line-height: 32px;
+    color: #aeafc1;
+    padding-bottom: 13px;
+}
+.tpl2 .tabs_box_s {
+       box-shadow: 2px 0px 5px #e8e8e8;
+}
+.tpl2 .tabs_box_s .list-group-item {
+  border-bottom: 1px solid #e8e8e8;
+}
+.tpl2 .py-0 {
+  padding:0px;
+}
+.tpl2 .fitter {
+  float: left;
+  max-width: 100px;
+  margin:60px 15px;
+}
+.tpl2 img {
+    max-width: 100%;
+    height: auto;
+}
+@media (max-width: 767px) {
+  .tpl2 .row.book_now {
+    text-align: left !important;
+  }
+  .tpl2 .service-about-services.text-left.tabs_box_s {
+margin-bottom: 15px;
+  }
+  .tpl2 .services-service {margin-bottom: 20px;
+  }
+  .tpl2 .btn {
+    padding: 18px 30px !important;
+  }
+  .tpl2 .title h2 {
+      padding-top: 0px !important;
+  }
+  .tpl2 .bg-new {
+  -webkit-transform: skew(0deg);
+    -moz-transform: skew(0deg);
+    -o-transform: skew(0deg);
+  }
+  .tpl2 .booking_text .skew_14 {
+  -webkit-transform: skew(0deg);
+    -moz-transform: skew(0deg);
+    -o-transform: skew(0deg);
+  }
+  .tpl2 .list-group-item span {
+    display: none;
+  }
+  .tpl2 .py-70 {
+    padding:30px;
+  }
+  .tpl2 .title h1 {
+    font-size: 30px !important;
+  }
+}
+@media (max-width: 480px) {
+  .tpl2 .bhoechie-tab-content h2 {
+    font-size: 20px;
+    font-weight: 600;
+    padding: 25px 0px;
+  }
+  .tpl2 .bhoechie-tab-content p {
+    font-size: 14px;
+    line-height: 25px;
+    padding-bottom: 20px;
+  }
+  .tpl2 .list-group-item span {
+    display: block;
+  }
+  .tpl2 .list-group-item {
+  margin-left:  0px;
+  padding: 0px;
+  }
+  .tpl2 .list-group-item span {
+    margin-left: 20px;
+    padding-bottom: 50px;
+  }
+  .tpl2 .btn {
+    padding: 18px 25px !important;
+font-size: 12px;
+  }
+  .tpl2 .title h1 {
+    font-size: 25px !important;
+  }
+}
+@media (max-width: 1024px) {
+  .tpl2 .list-group-item span {
+    font-size: 18px;
+  }
+}
+@media (max-width: 320px) {
+  .tpl2 .list-group-item span {
+    font-size: 15px;
+  }
+  .tpl2 .list-group-item span {
+    margin-left: 5px;
+  }
+}
+.tpl2 /* Compatibilité Bootstrap 3 -> 5 : colonnes flottantes hors .row */
+.bhoechie-tab-container > [class*="col-"],
+.tpl2 .book_bottun > [class*="col-"] {
+  float: left;
+  position: relative;
+  min-height: 1px;
+  padding-left: 15px;
+  padding-right: 15px;
+}
+.tpl2 .bhoechie-tab-container::after,
+.tpl2 .book_bottun::after {
+  content: "";
+  display: table;
+  clear: both;
+}

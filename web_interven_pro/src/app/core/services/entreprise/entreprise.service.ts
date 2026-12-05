@@ -20,7 +20,7 @@ export class EntrepriseService {
   }
 
   getUtilisateurs(role?: string) {
-    let params = new HttpParams();
+    let params = new HttpParams().set('page_size', '200');
     if (role) {
       params = params.set('role', role);
     }

@@ -21,7 +21,7 @@ export class ClientService {
   private apiUrl = environment.apiUrl;
 
   getClients(search = '') {
-    let params = new HttpParams();
+    let params = new HttpParams().set('page_size', '200');
     if (search.trim()) {
       params = params.set('search', search.trim());
     }

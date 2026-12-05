@@ -1,0 +1,42 @@
+<h1>Abonnements</h1>
+<p class="sub">Plans proposés et comptes à surveiller.</p>
+
+@if (chargement()) {
+  <p class="empty">Chargement…</p>
+} @else {
+  <div class="plans">
+    @for (p of plans(); track p.id) {
+      <div class="card plan">
+        <h3>{{ p.nom }} @if (!p.actif) { <span class="pill s-expire">Inactif</span> }</h3>
+        <strong>{{ formatFcfa(p.prix_mensuel) }}</strong> <small>/ mois</small>
+        <p>Essai gratuit : {{ p.duree_essai_jours }} jours</p>
+        <p class="muted">{{ p.nb_entreprises }} entreprise(s) ayant payé ce plan</p>
+      </div>
+    } @empty {
+      <p class="empty">Aucun plan. Créez-en un dans l’administration Django (/admin).</p>
+    }
+  </div>
+
+  <div class="card">
+    <h3>À surveiller (fin dans 7 jours ou moins)</h3>
+    @if (aSurveiller().length === 0) {
+      <p class="empty">Aucun compte n’arrive à échéance prochainement. 🎉</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Entreprise</th><th>Statut</th><th>Échéance</th><th>Contact</th></tr></thead>
+          <tbody>
+            @for (x of aSurveiller(); track x.e.id) {
+              <tr>
+                <td><strong>{{ x.e.nom }}</strong></td>
+                <td><span class="pill" [class]="'pill s-' + x.e.statut">{{ x.e.statut === 'essai' ? 'Essai' : 'Actif' }}</span></td>
+                <td>{{ x.fin | date: 'dd/MM/yyyy' }}</td>
+                <td class="muted">{{ x.e.email }} · {{ x.e.telephone }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+}

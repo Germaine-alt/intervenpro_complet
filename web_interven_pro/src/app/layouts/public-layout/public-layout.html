@@ -1,0 +1,126 @@
+<!-- Topbar Start -->
+<div class="container-fluid bg-light d-none d-lg-block">
+    <div class="row align-items-center top-bar">
+        <div class="col-lg-3 col-md-12 text-center text-lg-start">
+            <a routerLink="/" class="public-brand">
+                <img src="logo/intervenpro-logo-light.png" alt="IntervenPro" class="public-brand-logo" />
+                <h1>Interven<span class="brand-pro">Pro</span></h1>
+            </a>
+        </div>
+        <div class="col-lg-9 col-md-12 text-end">
+            <div class="h-100 d-inline-flex align-items-center me-4">
+                <i class="fa fa-map-marker-alt text-primary me-2"></i>
+                <p class="m-0">Lomé, Togo</p>
+            </div>
+            <div class="h-100 d-inline-flex align-items-center me-4">
+                <i class="far fa-envelope-open text-primary me-2"></i>
+                <p class="m-0">contact&#64;intervenpro.tg</p>
+            </div>
+            <div class="h-100 d-inline-flex align-items-center">
+                <a class="btn btn-sm-square bg-white text-primary me-1" href="https://wa.me" target="_blank"
+                    title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                <a class="btn btn-sm-square bg-white text-primary me-0" href="#" target="_blank" title="LinkedIn"><i
+                        class="fab fa-linkedin-in"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Topbar End -->
+
+
+<!-- Navbar Start -->
+<div class="container-fluid nav-bar bg-light">
+    <nav class="navbar navbar-expand-lg navbar-light bg-white p-3 py-lg-0 px-lg-4">
+        <a routerLink="/" class="navbar-brand d-flex align-items-center m-0 p-0 d-lg-none">
+            <h1 class="text-primary m-0">IntervenPro</h1>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+            <span class="fa fa-bars"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarCollapse">
+            <div class="navbar-nav me-auto">
+                <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+                    class="nav-item nav-link">Accueil</a>
+                <a routerLink="/a-propos" routerLinkActive="active" class="nav-item nav-link">À propos</a>
+                <a routerLink="/fonctionnalites" routerLinkActive="active" class="nav-item nav-link">Fonctionnalités</a>
+                <a routerLink="/nos-services" routerLinkActive="active" class="nav-item nav-link">Services</a>
+                <a routerLink="/metiers" routerLinkActive="active" class="nav-item nav-link">Métiers</a>
+                <a routerLink="/tarifs" routerLinkActive="active" class="nav-item nav-link">Tarifs</a>
+                <a routerLink="/faq" routerLinkActive="active" class="nav-item nav-link">FAQ</a>
+                <a routerLink="/contact" routerLinkActive="active" class="nav-item nav-link">Contact</a>
+                <a routerLink="/login" routerLinkActive="active" class="nav-item nav-link">Connexion</a>
+            </div>
+            <div class="nav-cta mt-4 mt-lg-0 me-lg-n4 py-3 px-4 bg-primary d-flex align-items-center flex-shrink-0">
+                <a routerLink="/inscription" class="text-white text-decoration-none d-flex align-items-center">
+                    <div class="d-flex flex-shrink-0 align-items-center justify-content-center bg-white"
+                        style="width: 42px; height: 42px;">
+                        <i class="fa fa-rocket text-primary"></i>
+                    </div>
+                    <div class="ms-3 text-nowrap">
+                        <p class="mb-0 text-white small">14 jours gratuits</p>
+                        <h6 class="m-0 text-white">Créer un compte</h6>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </nav>
+</div>
+<!-- Navbar End -->
+
+<!-- Contenu des pages -->
+<router-outlet></router-outlet>
+
+<!-- Footer Start -->
+<div class="container-fluid bg-dark text-light footer pt-5 mt-5 wow fadeIn" data-wow-delay="0.1s">
+    <div class="container py-5">
+        <div class="row g-5">
+            <div class="col-lg-3 col-md-6">
+                <a routerLink="/" class="public-brand public-brand-footer mb-4">
+                    <img src="logo/intervenpro-logo-dark.png" alt="IntervenPro" class="public-brand-logo" />
+                    <h1>Interven<span class="brand-pro">Pro</span></h1>
+                </a>
+                <p class="mb-2"><i class="fa fa-map-marker-alt me-3"></i>Lomé, Togo</p>
+                <p class="mb-2"><i class="fab fa-whatsapp me-3"></i>+228 92 58 38 65</p>
+                <p class="mb-2"><i class="fa fa-envelope me-3"></i>contact&#64;intervenpro.tg</p>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <h4 class="text-light mb-4">Support & Assistance</h4>
+                <h6 class="text-light">Lundi - Vendredi :</h6>
+                <p class="mb-4">08h00 - 18h00</p>
+                <h6 class="text-light">Samedi :</h6>
+                <p class="mb-0">09h00 - 14h00 (WhatsApp)</p>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <h4 class="text-light mb-4">Solutions</h4>
+                <a class="btn btn-link" routerLink="/fonctionnalites">Planning & Interventions</a>
+                <a class="btn btn-link" routerLink="/fonctionnalites">App Mobile Technicien</a>
+                <a class="btn btn-link" routerLink="/fonctionnalites">Devis & Factures FCFA</a>
+                <a class="btn btn-link" routerLink="/tarifs">Paiement Mobile Money</a>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <h4 class="text-light mb-4">Démarrer</h4>
+                <p>Testez IntervenPro gratuitement pendant 14 jours avec votre équipe.</p>
+                <a routerLink="/inscription" class="btn btn-primary w-100 py-2 mb-2">Essai gratuit 14 jours</a>
+                <a routerLink="/login" class="btn btn-outline-light w-100 py-2">Espace client</a>
+            </div>
+        </div>
+    </div>
+    <div class="container">
+        <div class="copyright">
+            <div class="row">
+                <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                    &copy; <a class="border-bottom" routerLink="/">IntervenPro</a>, Tous droits réservés.
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    Plateforme SaaS de gestion d'interventions techniques · Togo
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Footer End -->
+
+
+
+<!-- Back to Top -->
+<a href="#" class="btn btn-lg btn-primary btn-lg-square rounded-0 back-to-top"><i class="bi bi-arrow-up"></i></a>

@@ -1,0 +1,59 @@
+.public-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+}
+
+.public-brand-logo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.public-brand h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #0f1f3d; /* bleu nuit : remets ici la couleur du h1 de login.css si elle est différente */
+}
+
+.public-brand h1 .brand-pro {
+  color: #3b7bf0;
+}
+
+/* Variante footer (fond sombre) */
+.public-brand-footer h1 {
+  color: #ffffff;
+}
+
+.public-brand-footer h1 .brand-pro {
+  color: #3b7bf0;
+}
+
+/* ---------- Navbar : 9 liens sur une seule ligne ---------- */
+.navbar-light .navbar-nav .nav-link {
+  white-space: nowrap;
+}
+
+@media (min-width: 992px) {
+  .navbar-light .navbar-nav .nav-link {
+    margin-right: 18px;
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .navbar-light .navbar-nav .nav-link {
+    margin-right: 22px;
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .navbar-light .navbar-nav .nav-link {
+    margin-right: 30px;
+    font-size: 15px;
+  }
+}

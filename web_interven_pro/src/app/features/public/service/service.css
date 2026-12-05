@@ -1,0 +1,74 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap');
+
+/* Page Nos services : toutes les règles sont limitées à .sv */
+.sv{--bg:#edf1fc;--surface:#fff;--ink:#0f1f3d;--muted:#4b5873;--line:#dce6f8;--teal:#3b7bf0;--sun:#3b7bf0;--deep:#0f1f3d;--soft:#e6ecfa;
+background:var(--bg);color:var(--ink);font-family:'Instrument Sans',system-ui,sans-serif;line-height:1.6;font-size:17px;padding:24px 0 80px}
+.sv *,.sv *::before,.sv *::after{box-sizing:border-box}
+.sv :focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.sv h2,.sv h3{font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;line-height:1.08;margin:0;letter-spacing:-.02em;color:inherit}
+.sv p{margin:0;font-size:inherit}
+.sv .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.sv .intro{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:end;padding:48px 0 64px}
+.sv .intro h2{font-size:clamp(36px,5vw,60px);font-weight:800}
+.sv .intro p{color:var(--muted);font-size:18px}
+
+.sv .produits{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:104px}
+.sv .prod{background:var(--surface);border:1px solid var(--line);border-radius:28px;overflow:hidden;display:flex;flex-direction:column}
+.sv .prod:nth-child(2){border-radius:28px 28px 28px 80px}
+.sv .prod:nth-child(3){border-radius:80px 28px 28px 28px}
+.sv .prod svg{width:100%;height:190px;display:block;background:var(--soft)}
+.sv .prod>div{padding:24px 26px 28px;display:flex;flex-direction:column;flex:1}
+.sv .prod h3{font-size:24px;margin-bottom:8px}
+.sv .prod p{color:var(--muted);font-size:16px;flex:1}
+.sv .lien{margin-top:18px;font-weight:600;color:var(--teal);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.sv .lien:hover{color:var(--ink)}
+
+.sv .fonctions{margin-bottom:104px}
+.sv .fonctions h2,.sv .parcours h2,.sv .pourquoi h2{font-size:clamp(32px,4vw,48px);margin-bottom:36px;max-width:20ch}
+.sv .grille{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.sv .fn{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:28px}
+.sv .fn.alt{margin-top:28px}
+.sv .pic{width:52px;height:52px;border-radius:16px;background:var(--sun);color:var(--deep);display:grid;place-items:center;margin-bottom:20px}
+.sv .fn:nth-child(even) .pic{background:var(--teal);color:#fff}
+.sv .pic svg{width:26px;height:26px}
+.sv .fn h3{font-size:21px;margin-bottom:8px}
+.sv .fn p{color:var(--muted);font-size:15.5px}
+
+.sv .parcours{margin-bottom:104px}
+.sv .pc-corps{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.sv .etapes{display:grid;gap:10px}
+.sv .etape{all:unset;box-sizing:border-box;display:flex;gap:16px;align-items:flex-start;padding:20px 22px;border-radius:20px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:background .2s,border-color .2s}
+.sv .etape:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.sv .etape b{flex:none;width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-family:'Bricolage Grotesque',sans-serif;font-size:16px}
+.sv .etape strong{display:block;font-size:18px;font-weight:600}
+.sv .etape em{display:none;font-style:normal;color:var(--muted);font-size:15.5px;margin-top:4px}
+.sv .etape.on{border-color:var(--teal);background:var(--surface)}
+.sv .etape.on b{background:var(--sun)}
+.sv .etape.on em{display:block}
+.sv .scene svg{width:100%;height:auto;display:block;border-radius:36px}
+
+.sv .duo{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.sv .pourquoi{margin-bottom:104px}
+.sv .pq{background:var(--surface);border:1px solid var(--line);border-radius:32px;padding:40px 36px;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.sv .pq h3{font-size:28px}
+.sv .pq p{color:var(--muted);margin-bottom:12px}
+.sv .pq.sombre{background:var(--deep);border-color:var(--deep);color:#fff;border-radius:32px 32px 90px 32px}
+.sv .pq.sombre p{color:#dce6f8}
+.sv .btn-sv{display:inline-block;text-decoration:none;font-weight:600;padding:15px 26px;border-radius:999px;background:var(--deep);color:#fff;transition:transform .2s}
+.sv .btn-sv:hover{transform:translateY(-3px);color:#fff}
+.sv .btn-sv.sun{background:var(--sun);color:#0f1f3d}
+.sv .btn-sv.sun:hover{color:#0f1f3d}
+.sv .btn-sv.grand{flex:none;font-size:18px;padding:18px 34px}
+
+.sv .final{background:var(--deep);color:#fff;border-radius:40px;padding:52px 48px;display:flex;justify-content:space-between;align-items:center;gap:32px}
+.sv .final h2{font-size:clamp(28px,3.6vw,42px);max-width:20ch}
+.sv .final p{margin-top:14px;color:#dce6f8;max-width:52ch}
+
+@media (max-width:900px){
+.sv .intro,.sv .pc-corps,.sv .duo{grid-template-columns:1fr;gap:32px}
+.sv .produits,.sv .grille{grid-template-columns:1fr 1fr}
+.sv .fn.alt{margin-top:0}
+.sv .final{flex-direction:column;align-items:flex-start;padding:40px 28px}
+}
+@media (max-width:560px){.sv .produits,.sv .grille{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.sv .etape,.sv .btn-sv{transition:none}}

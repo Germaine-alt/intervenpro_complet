@@ -559,6 +559,11 @@ class DevisViewSet(SuppressionProtegeeMixin, TenantViewSetMixin, viewsets.ModelV
         devis = serializer.save()
         self.journaliser("creation", devis)
 
+    def perform_destroy(self, instance):
+        if instance.statut not in (Devis.Statut.BROUILLON, Devis.Statut.REFUSE):
+            raise Conflit("Un devis envoyé ou accepté ne peut pas être supprimé.")
+        super().perform_destroy(instance)
+
     TRANSITIONS = {
         "envoyer": ((Devis.Statut.BROUILLON,), Devis.Statut.ENVOYE),
         "accepter": ((Devis.Statut.BROUILLON, Devis.Statut.ENVOYE), Devis.Statut.ACCEPTE),
@@ -666,6 +671,12 @@ class FactureViewSet(SuppressionProtegeeMixin, TenantViewSetMixin, viewsets.Mode
                 "Une facture émise ne peut plus être modifiée."
             )
         serializer.save()
+
+    def perform_destroy(self, instance):
+        # Seul un brouillon (sans numéro) peut disparaître : on garde la numérotation sans trou.
+        if instance.statut != Facture.Statut.BROUILLON:
+            raise Conflit("Seul un brouillon peut être supprimé : annulez la facture émise avec un motif.")
+        super().perform_destroy(instance)
 
     @action(detail=False, methods=["get"])
     def impayes(self, request):
@@ -787,6 +798,18 @@ class FactureViewSet(SuppressionProtegeeMixin, TenantViewSetMixin, viewsets.Mode
             FactureSerializer(facture).data,
             status=status.HTTP_201_CREATED,
         )
+
+
+# ---------------------------------------------------------------------
+# Paiements (lecture : l'enregistrement se fait via POST /factures/<id>/paiements/)
+# ---------------------------------------------------------------------
+class PaiementViewSet(TenantViewSetMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin,
+                      viewsets.GenericViewSet):
+    queryset = Paiement.objects.select_related("facture", "facture__client").order_by("-date_paiement", "-id")
+    serializer_class = PaiementSerializer
+    permission_classes = [EstGestion]
+    filterset_fields = ["facture", "mode"]
+    search_fields = ["reference", "facture__numero", "facture__client__nom"]
 
 
 # ---------------------------------------------------------------------

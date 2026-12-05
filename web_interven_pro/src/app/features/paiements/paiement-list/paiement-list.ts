@@ -192,11 +192,11 @@ export class PaiementList implements OnInit {
         confirmer_depassement: confirmerDepassement,
       })
       .subscribe({
-        next: (created) => {
+        next: () => {
           this.isSaving.set(false);
           this.showModal.set(false);
           this.toastService.success('Paiement enregistré avec succès !');
-          this.selectedPaiement.set(created);
+          this.selectedPaiement.set(null);
           this.chargerDonnees();
           this.dashboardService.chargerInfosLayout();
         },

@@ -50,6 +50,10 @@ export class InterventionService {
     return this.http.patch<Intervention>(`${this.apiUrl}/interventions/${id}/`, payload);
   }
 
+  deleteIntervention(id: number) {
+    return this.http.delete(`${this.apiUrl}/interventions/${id}/`);
+  }
+
   validerIntervention(id: number) {
     return this.http.post<{ detail: string }>(`${this.apiUrl}/interventions/${id}/valider/`, {});
   }

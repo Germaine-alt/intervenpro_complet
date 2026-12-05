@@ -20,7 +20,7 @@ from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
 
-from backend_interven_pro.models import Devis, Facture, Intervention, RapportIntervention, Utilisateur
+from backend_interven_pro.models import Devis, Facture, Intervention, Paiement, RapportIntervention, Utilisateur
 from backend_interven_pro.services import pdf
 
 from .permissions import EstGestion, EstUtilisateurEntreprise
@@ -50,6 +50,20 @@ def _ranger(objet, contenu, nom):
         pdf.enregistrer_pdf(objet, contenu, nom)
     except Exception:  # noqa: BLE001
         logger.exception("Impossible de ranger le PDF de %s #%s", objet.__class__.__name__, objet.pk)
+
+
+class RecuPaiementPdfView(APIView):
+    permission_classes = [EstGestion]
+
+    @SCHEMA_PDF
+    def get(self, request, pk):
+        paiement = get_object_or_404(
+            Paiement.objects.pour(request.user.entreprise)
+            .select_related("entreprise", "facture", "facture__client")
+            .prefetch_related("facture__client__adresses"),
+            pk=pk)
+        numero = f"REC-{paiement.pk:06d}"
+        return _reponse_pdf(request, pdf.pdf_recu(paiement), pdf.nom_fichier("recu", numero))
 
 
 class DevisPdfView(APIView):

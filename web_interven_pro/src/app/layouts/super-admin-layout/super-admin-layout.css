@@ -1,0 +1,45 @@
+:host { display: block; font-family: 'Inter', system-ui, -apple-system, sans-serif; color: #0f172a; }
+.shell { display: flex; min-height: 100vh; background: #eef2f9; }
+
+.sidebar {
+  width: 235px; flex-shrink: 0; background: #0a2150; color: #cbd5e1;
+  display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; padding: 1.1rem 0.8rem;
+}
+.brand { display: flex; align-items: center; gap: 0.55rem; padding: 0.4rem 0.6rem 1.2rem; cursor: pointer; color: #fff; font-size: 1.05rem; }
+.brand .star { color: #fbbf24; font-size: 1.15rem; }
+.brand span:not(.star) { color: #60a5fa; }
+
+nav { display: flex; flex-direction: column; gap: 0.2rem; }
+.nav-item {
+  display: flex; align-items: center; gap: 0.65rem; padding: 0.6rem 0.7rem; border-radius: 8px;
+  color: #cbd5e1; font-size: 0.85rem; font-weight: 500; text-decoration: none; border: 0; background: none;
+  cursor: pointer; text-align: left; font-family: inherit;
+}
+.nav-item:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+.nav-item.active { background: #1d4ed8; color: #fff; }
+.ico { width: 1.2rem; text-align: center; }
+.logout { margin-top: 0.4rem; }
+
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  background: #fff; padding: 0.7rem 1.5rem; border-bottom: 1px solid #e2e8f0;
+}
+.search { display: flex; align-items: center; gap: 0.5rem; background: #f1f5f9; border-radius: 8px; padding: 0.45rem 0.8rem; width: min(380px, 100%); }
+.search input { border: 0; background: transparent; outline: 0; font-size: 0.85rem; width: 100%; font-family: inherit; }
+.profile { display: flex; align-items: center; gap: 0.55rem; font-size: 0.85rem; font-weight: 600; }
+.avatar { width: 30px; height: 30px; border-radius: 50%; background: #1d4ed8; color: #fff; display: grid; place-items: center; font-size: 0.72rem; font-weight: 700; }
+.content { padding: 1.5rem; }
+
+@media (max-width: 860px) {
+  .sidebar { width: 64px; padding-inline: 0.4rem; }
+  .brand strong, .nav-item { font-size: 0; }
+  .ico { font-size: 1.05rem; width: 100%; }
+}
+
+.brand-logo {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  flex-shrink: 0;
+}

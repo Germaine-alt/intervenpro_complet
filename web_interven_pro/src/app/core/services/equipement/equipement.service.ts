@@ -12,7 +12,7 @@ export class EquipementService {
   private apiUrl = environment.apiUrl;
 
   getEquipements(clientId?: number) {
-    let params = new HttpParams();
+    let params = new HttpParams().set('page_size', '200');
     if (clientId) {
       params = params.set('client', clientId);
     }

@@ -6,7 +6,7 @@ from .views_recherche import RechercheView
 from .views import (
     AdresseClientViewSet, ClientViewSet, DevisPublicView, DevisViewSet, EntrepriseProfilView,
     EquipementViewSet, FacturePublicView, FactureViewSet, InscriptionView, InterventionViewSet,
-    NotificationViewSet, ServiceViewSet, TableauDeBordView, UtilisateurViewSet,
+    NotificationViewSet, PaiementViewSet, ServiceViewSet, TableauDeBordView, UtilisateurViewSet,
 )
 from .views_auth import (
     ChangerMotDePasseView, MonProfilView, MotDePasseOublieView, ReinitialiserMotDePasseUtilisateurView,
@@ -14,8 +14,14 @@ from .views_auth import (
 )
 from .views_pdf import (
     DevisPdfView, DevisPublicPdfView, FacturePdfView, FacturePublicPdfView, RapportPdfView,
+    RecuPaiementPdfView,
 )
 from .views_appareils import AppareilPushView
+
+from .views_super_admin import (
+    SuperAdminEntrepriseActionView, SuperAdminEntrepriseListView, SuperAdminMoiView,
+    SuperAdminPaiementListView, SuperAdminPlanListView, SuperAdminTableauDeBordView,
+)
 app_name = "api"
 
 router = DefaultRouter()
@@ -28,6 +34,7 @@ router.register(r"devis", DevisViewSet, basename="devis")
 router.register(r"factures", FactureViewSet, basename="facture")
 router.register(r"utilisateurs", UtilisateurViewSet, basename="utilisateur")
 router.register(r"notifications", NotificationViewSet, basename="notification")
+router.register(r"paiements", PaiementViewSet, basename="paiement")
 
 
 urlpatterns = [
@@ -60,7 +67,19 @@ urlpatterns = [
     # PDF (placés avant le router, qui ne connaît pas ces adresses)
     path("devis/<int:pk>/pdf/", DevisPdfView.as_view(), name="devis_pdf"),
     path("factures/<int:pk>/pdf/", FacturePdfView.as_view(), name="facture_pdf"),
+    path("paiements/<int:pk>/recu-pdf/", RecuPaiementPdfView.as_view(), name="recu_pdf"),
     path("interventions/<int:pk>/rapport/pdf/", RapportPdfView.as_view(), name="rapport_pdf"),
 
+
+
+    # Super admin (éditeur de la plateforme)
+    path("super-admin/me/", SuperAdminMoiView.as_view(), name="super_admin_moi"),
+    path("super-admin/tableau-de-bord/", SuperAdminTableauDeBordView.as_view(), name="super_admin_tableau_de_bord"),
+    path("super-admin/entreprises/", SuperAdminEntrepriseListView.as_view(), name="super_admin_entreprises"),
+    path("super-admin/entreprises/<int:pk>/<str:action>/", SuperAdminEntrepriseActionView.as_view(),
+         name="super_admin_entreprise_action"),
+    path("super-admin/plans/", SuperAdminPlanListView.as_view(), name="super_admin_plans"),
+    path("super-admin/paiements/", SuperAdminPaiementListView.as_view(), name="super_admin_paiements"),
+ 
     path("", include(router.urls)),
 ]

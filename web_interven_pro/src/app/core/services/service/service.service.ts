@@ -12,7 +12,9 @@ export class CatalogueServiceApi {
   private apiUrl = environment.apiUrl;
 
   getServices() {
-    return this.http.get<PaginatedResponse<Service>>(`${this.apiUrl}/services/`);
+    return this.http.get<PaginatedResponse<Service>>(`${this.apiUrl}/services/`, {
+      params: { page_size: '200' },
+    });
   }
 
   createService(payload: Partial<Service>) {

@@ -19,10 +19,11 @@ class InterventionFilter(ModifieDepuisMixin):
     """
     date_min = django_filters.DateFilter(field_name="date_prevue", lookup_expr="date__gte")
     date_max = django_filters.DateFilter(field_name="date_prevue", lookup_expr="date__lte")
+    date_prevue = django_filters.DateFilter(field_name="date_prevue", lookup_expr="date")
 
     class Meta:
         model = Intervention
-        fields = ["statut", "technicien", "priorite", "client", "date_min", "date_max", "modifie_depuis"]
+        fields = ["statut", "technicien", "priorite", "client", "date_min", "date_max", "date_prevue", "modifie_depuis"]
 
 
 class ClientFilter(ModifieDepuisMixin):

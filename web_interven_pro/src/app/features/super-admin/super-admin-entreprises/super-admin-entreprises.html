@@ -1,0 +1,67 @@
+<h1>Entreprises</h1>
+<p class="sub">{{ total() }} entreprise(s) sur la plateforme.</p>
+
+<div class="toolbar">
+  <input type="text" placeholder="Nom, e-mail ou ville…" [value]="q()" (keydown.enter)="onRecherche($any($event.target).value)" />
+  <select (change)="onStatut($any($event.target).value)">
+    <option value="">Tous les statuts</option>
+    <option value="actif">Actif</option>
+    <option value="essai">Essai</option>
+    <option value="expire">Expiré</option>
+    <option value="suspendu">Suspendu</option>
+  </select>
+</div>
+
+<div class="card">
+  @if (chargement()) {
+    <p class="empty">Chargement…</p>
+  } @else if (entreprises().length === 0) {
+    <p class="empty">Aucune entreprise trouvée.</p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Entreprise</th><th>Responsable</th><th>Contact</th><th>Inscrite le</th><th>Statut</th>
+            <th>Fin d’essai / d’abonnement</th><th>Utilisateurs</th><th>Interventions</th><th class="right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of entreprises(); track e.id) {
+            <tr>
+              <td><strong>{{ e.nom }}</strong><br /><small class="muted">{{ e.ville || '—' }}</small></td>
+              <td class="muted">{{ e.responsable || '—' }}</td>
+              <td class="muted">{{ e.email }}<br />{{ e.telephone }}</td>
+              <td>{{ e.created_at | date: 'dd/MM/yyyy' }}</td>
+              <td><span class="pill" [class]="'pill s-' + e.statut">{{ statutLabel(e.statut) }}</span></td>
+              <td>
+                @if (e.statut === 'essai') { {{ e.date_fin_essai | date: 'dd/MM/yyyy' }} }
+                @else { {{ e.date_fin_abonnement ? (e.date_fin_abonnement | date: 'dd/MM/yyyy') : '—' }} }
+              </td>
+              <td>{{ e.nb_utilisateurs }}</td>
+              <td>{{ e.nb_interventions }}</td>
+              <td>
+                <div class="actions">
+                  @if (e.statut !== 'actif') {
+                    <button class="btn btn-green" [disabled]="enCours() === e.id" (click)="agir(e, 'activer')">Activer</button>
+                  } @else {
+                    <button class="btn btn-amber" [disabled]="enCours() === e.id" (click)="agir(e, 'prolonger')">+30 j</button>
+                  }
+                  @if (e.statut !== 'suspendu') {
+                    <button class="btn btn-red" [disabled]="enCours() === e.id" (click)="agir(e, 'suspendre')">Suspendre</button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pager">
+      <button class="btn-page" [disabled]="page() <= 1" (click)="changerPage(-1)">← Précédent</button>
+      <span>Page {{ page() }} / {{ pagesTotal }}</span>
+      <button class="btn-page" [disabled]="page() >= pagesTotal" (click)="changerPage(1)">Suivant →</button>
+    </div>
+  }
+</div>

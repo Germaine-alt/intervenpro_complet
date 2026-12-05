@@ -189,6 +189,9 @@
         <button type="button" class="btn-outline" (click)="telechargerPdf(dv)">
           ⬇ PDF
         </button>
+        @if (dv.statut === 'brouillon' || dv.statut === 'refuse') {
+          <button type="button" class="btn-soft-red" (click)="supprimerDevis(dv)">🗑 Supprimer</button>
+        }
         <button
           type="button"
           class="btn-green"

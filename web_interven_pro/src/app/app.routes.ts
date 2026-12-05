@@ -2,9 +2,62 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth/auth-guard';
 import { roleGuard } from './core/guards/role/role-guard';
 import { MainLayout } from './layouts/main-layout/main-layout';
+import { SuperAdminLayout } from './layouts/super-admin-layout/super-admin-layout';
+import { PublicLayout } from './layouts/public-layout/public-layout';
 
 export const routes: Routes = [
-  // Routes publiques
+  // 1. Site Vitrine Public (Page d'accueil par défaut)
+  {
+    path: '',
+    component: PublicLayout,
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/public/landing/landing').then((m) => m.Landing),
+      },
+      {
+        path: 'a-propos',
+        loadComponent: () =>
+          import('./features/public/a-propos/a-propos').then((m) => m.APropos),
+      },
+      {
+        path: 'fonctionnalites',
+        loadComponent: () =>
+          import('./features/public/fonctionnalites/fonctionnalites').then((m) => m.Fonctionnalites),
+      },
+      {
+        // 'nos-services' et non 'services' : ce chemin est déjà pris par l'app (ServiceList)
+        path: 'nos-services',
+        loadComponent: () =>
+          import('./features/public/service/service').then((m) => m.Service),
+      },
+      {
+        path: 'metiers',
+        loadComponent: () =>
+          import('./features/public/metiers/metiers').then((m) => m.Metiers),
+      },
+      {
+        path: 'tarifs',
+        loadComponent: () =>
+          import('./features/public/tarif/tarif').then((m) => m.Tarif),
+      },
+      {
+        path: 'faq',
+        loadComponent: () =>
+          import('./features/public/faq/faq').then((m) => m.Faq),
+      },
+      {
+        path: 'contact',
+        loadComponent: () =>
+          import('./features/public/contact/contact').then((m) => m.Contact),
+      },
+      
+      
+    ],
+  },
+
+  // 2. Routes d'authentification
   {
     path: 'login',
     loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
@@ -22,7 +75,59 @@ export const routes: Routes = [
       ),
   },
 
-  // Routes protégées entourées par le MainLayout
+  // 3. Pages publiques : liens partagés au client (devis / facture), sans compte
+  {
+    path: 'd/:token',
+    data: { type: 'devis' },
+    loadComponent: () =>
+      import('./features/public/document-public/document-public').then((m) => m.DocumentPublic),
+  },
+  {
+    path: 'f/:token',
+    data: { type: 'facture' },
+    loadComponent: () =>
+      import('./features/public/document-public/document-public').then((m) => m.DocumentPublic),
+  },
+
+  // 4. Espace Super Admin (éditeur de la plateforme)
+  {
+    path: 'super-admin',
+    component: SuperAdminLayout,
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['super_admin'] },
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/super-admin/super-admin-dashboard/super-admin-dashboard').then(
+            (m) => m.SuperAdminDashboardPage
+          ),
+      },
+      {
+        path: 'entreprises',
+        loadComponent: () =>
+          import('./features/super-admin/super-admin-entreprises/super-admin-entreprises').then(
+            (m) => m.SuperAdminEntreprisesPage
+          ),
+      },
+      {
+        path: 'abonnements',
+        loadComponent: () =>
+          import('./features/super-admin/super-admin-abonnements/super-admin-abonnements').then(
+            (m) => m.SuperAdminAbonnementsPage
+          ),
+      },
+      {
+        path: 'paiements',
+        loadComponent: () =>
+          import('./features/super-admin/super-admin-paiements/super-admin-paiements').then(
+            (m) => m.SuperAdminPaiementsPage
+          ),
+      },
+    ],
+  },
+
+  // 5. Routes protégées entourées par le MainLayout
   {
     path: '',
     component: MainLayout,
@@ -59,7 +164,6 @@ export const routes: Routes = [
             (m) => m.ServiceList
           ),
       },
-      
       {
         path: 'planning',
         loadComponent: () =>
@@ -115,9 +219,6 @@ export const routes: Routes = [
             (m) => m.InterventionDetail
           ),
       },
-
-
-
       {
         path: 'parametres',
         canActivate: [roleGuard],
@@ -125,9 +226,10 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/settings/settings').then((m) => m.Settings),
       },
-      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      // Note : La redirection path: '' -> 'dashboard' a été retirée d'ici pour laisser place au site vitrine
     ],
   },
 
-  { path: '**', redirectTo: 'login' },
+  // 6. Redirection si la page n'existe pas (vers le site vitrine)
+  { path: '**', redirectTo: '' },
 ];

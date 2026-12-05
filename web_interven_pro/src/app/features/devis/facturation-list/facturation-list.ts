@@ -9,13 +9,13 @@ import { ToastService } from '../../../core/services/toast/toast.service';
 import { Facture } from '../../../core/models/facturation.model';
 
 export type StatutFactureFilter =
-  | 'TOUTES'
-  | 'BROUILLON'
-  | 'EMISE'
-  | 'PARTIELLEMENT_PAYEE'
-  | 'PAYEE'
-  | 'ANNULEE'
-  | 'IMPAYEE';
+  | 'toutes'
+  | 'brouillon'
+  | 'emise'
+  | 'payee_partiellement'
+  | 'payee'
+  | 'annulee'
+  | 'impayee';
 
 
 @Component({
@@ -36,7 +36,7 @@ export class FacturationList implements OnInit {
   selectedFacture = signal<Facture | null>(null);
 
   // Filtres et pagination
-  activeTab = signal<StatutFactureFilter>('TOUTES');
+  activeTab = signal<StatutFactureFilter>('toutes');
   searchQuery = signal<string>('');
   currentPage = signal<number>(1);
   pageSize = 8;
@@ -46,31 +46,31 @@ export class FacturationList implements OnInit {
   submittingPayment = signal<boolean>(false);
   paymentForm = {
     montant: 0,
-    mode_paiement: 'MOBILE_MONEY',
+    mode_paiement: 'mobile_money',
     date_paiement: new Date().toISOString().split('T')[0],
     reference_transaction: '',
   };
 
   // Onglets de filtrage (identiques à la maquette)
   readonly tabs: { key: StatutFactureFilter; label: string }[] = [
-    { key: 'TOUTES', label: 'Toutes' },
-    { key: 'BROUILLON', label: 'Brouillons' },
-    { key: 'EMISE', label: 'Émises' },
-    { key: 'PARTIELLEMENT_PAYEE', label: 'Part. payées' },
-    { key: 'PAYEE', label: 'Payées' },
-    { key: 'ANNULEE', label: 'Annulées' },
-    { key: 'IMPAYEE', label: 'Impayées' },
+    { key: 'toutes', label: 'Toutes' },
+    { key: 'brouillon', label: 'Brouillons' },
+    { key: 'emise', label: 'Émises' },
+    { key: 'payee_partiellement', label: 'Part. payées' },
+    { key: 'payee', label: 'Payées' },
+    { key: 'annulee', label: 'Annulées' },
+    { key: 'impayee', label: 'Impayées' },
   ];
 
   // Calcul des 4 KPIs
   kpis = computed(() => {
     const list = this.factures();
-    const actives = list.filter((f: any) => f.statut !== 'ANNULEE');
-    const totalEmises = list.length;
-    const totalFacture = actives.reduce((sum: number, f: any) => sum + Number(f.montant_ttc || 0), 0);
+    const actives = list.filter((f: any) => f.statut !== 'annulee' && f.statut !== 'brouillon');
+    const totalEmises = actives.length;
+    const totalFacture = actives.reduce((sum: number, f: any) => sum + Number(f.montant_total || 0), 0);
     const totalEncaisse = actives.reduce((sum: number, f: any) => sum + Number(f.montant_paye || 0), 0);
     const totalImpaye = actives.reduce(
-      (sum: number, f: any) => sum + Math.max(0, Number(f.montant_ttc || 0) - Number(f.montant_paye || 0)),
+      (sum: number, f: any) => sum + Math.max(0, Number(f.montant_total || 0) - Number(f.montant_paye || 0)),
       0
     );
 
@@ -90,9 +90,9 @@ export class FacturationList implements OnInit {
 
     return this.factures().filter((f: any) => {
       const matchTab =
-        tab === 'TOUTES' ||
+        tab === 'toutes' ||
         f.statut === tab ||
-        (tab === 'IMPAYEE' && (f.statut === 'IMPAYEE' || f.statut === 'EN_RETARD'));
+        (tab === 'impayee' && (f.statut === 'emise' || f.statut === 'payee_partiellement'));
 
       const clientNom = (f.client_nom || f.client?.nom || '').toLowerCase();
       const numero = (f.numero || f.reference || '').toLowerCase();
@@ -162,7 +162,7 @@ export class FacturationList implements OnInit {
   }
 
   getResteAPayer(f: any): number {
-    return Math.max(0, Number(f.montant_ttc || 0) - Number(f.montant_paye || 0));
+    return Math.max(0, Number(f.montant_total || 0) - Number(f.montant_paye || 0));
   }
 
   formatFCFA(value: number | string | undefined): string {
@@ -172,59 +172,65 @@ export class FacturationList implements OnInit {
 
   getStatutLabel(statut: string): string {
     const map: Record<string, string> = {
-      BROUILLON: 'Brouillon',
-      EMISE: 'Émise',
-      PARTIELLEMENT_PAYEE: 'Part. payée',
-      PAYEE: 'Payée',
-      ANNULEE: 'Annulée',
-      IMPAYEE: 'Impayée',
-      EN_RETARD: 'Impayée',
+      brouillon: 'Brouillon',
+      emise: 'Émise',
+      payee_partiellement: 'Part. payée',
+      payee: 'Payée',
+      annulee: 'Annulée',
     };
     return map[statut] || statut;
   }
 
   // Actions sur la facture sélectionnée
   emettreFacture(facture: any): void {
-    if ((this.facturationService as any).emettreFacture) {
-      (this.facturationService as any).emettreFacture(facture.id).subscribe({
-        next: () => {
-          this.toastService.success('Facture émise avec succès');
-          this.loadFactures();
-        },
-        error: () => this.toastService.error("Impossible d'émettre la facture"),
-      });
-    }
+    this.facturationService.emettreFacture(facture.id).subscribe({
+      next: () => {
+        this.toastService.success('Facture émise avec succès');
+        this.loadFactures();
+      },
+      error: (err) => this.toastService.error(err.error?.detail || "Impossible d'émettre la facture"),
+    });
   }
 
   annulerFacture(facture: any): void {
-    if (!confirm(`Voulez-vous vraiment annuler la facture ${facture.numero || facture.reference} ?`)) {
+    const motif = (prompt(`Motif d'annulation de la facture ${facture.numero} (obligatoire) :`) || '').trim();
+    if (!motif) {
+      this.toastService.warning("Le motif d'annulation est obligatoire.");
       return;
     }
-    if ((this.facturationService as any).annulerFacture) {
-      (this.facturationService as any).annulerFacture(facture.id).subscribe({
-        next: () => {
-          this.toastService.success('Facture annulée');
-          this.loadFactures();
-        },
-        error: () => this.toastService.error("Erreur lors de l'annulation"),
-      });
-    }
+    this.facturationService.annulerFacture(facture.id, motif).subscribe({
+      next: () => {
+        this.toastService.success('Facture annulée');
+        this.loadFactures();
+      },
+      error: (err) => this.toastService.error(err.error?.detail || "Erreur lors de l'annulation"),
+    });
+  }
+
+  supprimerFacture(facture: any): void {
+    if (!confirm('Supprimer ce brouillon de facture ? Cette action est définitive.')) return;
+    this.facturationService.deleteFacture(facture.id).subscribe({
+      next: () => {
+        this.toastService.success('Brouillon supprimé.');
+        this.selectedFacture.set(null);
+        this.loadFactures();
+      },
+      error: (err) => this.toastService.error(err.error?.detail || 'Suppression impossible.'),
+    });
   }
 
   telechargerPdf(facture: any): void {
-    if ((this.facturationService as any).downloadFacturePdf) {
-      (this.facturationService as any).downloadFacturePdf(facture.id).subscribe({
-        next: (blob: Blob) => {
-          const url = window.URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `${facture.numero || 'facture'}.pdf`;
-          a.click();
-          window.URL.revokeObjectURL(url);
-        },
-        error: () => this.toastService.error('Erreur lors de la génération du PDF'),
-      });
-    }
+    this.facturationService.telechargerFacturePdf(facture.id).subscribe({
+      next: (blob: Blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${facture.numero || 'facture-brouillon'}.pdf`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+      },
+      error: () => this.toastService.error('Erreur lors de la génération du PDF'),
+    });
   }
 
   // Gestion de la modale de paiement
@@ -233,7 +239,7 @@ export class FacturationList implements OnInit {
     const reste = this.getResteAPayer(facture);
     this.paymentForm = {
       montant: reste,
-      mode_paiement: 'MOBILE_MONEY',
+      mode_paiement: 'mobile_money',
       date_paiement: new Date().toISOString().split('T')[0],
       reference_transaction: '',
     };
@@ -249,28 +255,32 @@ export class FacturationList implements OnInit {
     if (!facture || this.paymentForm.montant <= 0) return;
 
     this.submittingPayment.set(true);
+    const reste = this.getResteAPayer(facture);
+    let confirmerDepassement = false;
+    if (this.paymentForm.montant > reste) {
+      if (!confirm(`Le montant dépasse le solde restant (${this.formatFCFA(reste)}). Confirmer quand même ?`)) {
+        this.submittingPayment.set(false);
+        return;
+      }
+      confirmerDepassement = true;
+    }
     const payload = {
-      facture: facture.id,
-      montant: this.paymentForm.montant,
-      mode_paiement: this.paymentForm.mode_paiement,
+      montant: Number(this.paymentForm.montant),
+      mode: this.paymentForm.mode_paiement as any,
       date_paiement: this.paymentForm.date_paiement,
       reference: this.paymentForm.reference_transaction,
+      confirmer_depassement: confirmerDepassement,
     };
 
-    // Adaptez selon votre méthode d'enregistrement de paiement dans FacturationService
-    const request$ = (this.facturationService as any).enregistrerPaiement
-      ? (this.facturationService as any).enregistrerPaiement(facture.id, payload)
-      : (this.facturationService as any).createPaiement(payload);
-
-    request$.subscribe({
+    this.facturationService.enregistrerPaiement(facture.id, payload).subscribe({
       next: () => {
         this.toastService.success('Paiement enregistré avec succès');
         this.submittingPayment.set(false);
         this.closePaymentModal();
         this.loadFactures();
       },
-      error: () => {
-        this.toastService.error("Erreur lors de l'enregistrement du paiement");
+      error: (err: any) => {
+        this.toastService.error(err.error?.detail || "Erreur lors de l'enregistrement du paiement");
         this.submittingPayment.set(false);
       },
     });

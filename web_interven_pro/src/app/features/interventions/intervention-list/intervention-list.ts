@@ -273,6 +273,19 @@ export class InterventionList implements OnInit {
     });
   }
 
+  supprimerIntervention(inv: Intervention) {
+    if (!confirm(`Supprimer l'intervention ${inv.numero} ? (réservé aux demandes jamais commencées)`)) return;
+    this.interventionService.deleteIntervention(inv.id).subscribe({
+      next: () => {
+        this.toastService.success(`Intervention ${inv.numero} supprimée.`);
+        this.chargerInterventions();
+        this.dashboardService.chargerInfosLayout();
+      },
+      error: (err) =>
+        this.toastService.error(err.error?.detail || 'Suppression impossible : annulez-la plutôt.'),
+    });
+  }
+
   // Helpers d'affichage
   getClient(id: number): Client | undefined {
     return this.clients().find((c) => c.id === id);

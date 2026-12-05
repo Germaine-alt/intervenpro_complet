@@ -1,7 +1,7 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { switchMap, tap, catchError, of } from 'rxjs';
+import { switchMap, tap, catchError, of, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
   Entreprise,
@@ -49,11 +49,17 @@ export class AuthService {
    * 3. Appelle automatiquement /auth/me/ pour charger le profil et l'entreprise
    */
   login(credentials: LoginRequest) {
-    return this.http.post<LoginResponse>(`${this.apiUrl}/auth/login/`, credentials).pipe(
-      tap((tokens) => this.saveTokens(tokens)),
-      switchMap(() => this.getMe())
-    );
-  }
+  return this.http.post<LoginResponse>(`${this.apiUrl}/auth/login/`, credentials).pipe(
+    tap((tokens) => this.saveTokens(tokens)),
+    // /auth/me/ est réservé aux utilisateurs d'une entreprise : le super admin reçoit 403
+    // et se charge via /super-admin/me/
+    switchMap(() =>
+      this.getMe().pipe(
+        catchError((err) => (err.status === 403 ? this.getMeSuperAdmin() : throwError(() => err)))
+      )
+    )
+  );
+}
 
   /** Inscription d'une nouvelle entreprise + création du compte gérant */
     /** Inscription d'une nouvelle entreprise + création du compte gérant + connexion auto */
@@ -74,7 +80,15 @@ export class AuthService {
         })
       );
   }
-
+/** Profil du super admin (/super-admin/me/) */
+getMeSuperAdmin() {
+  return this.http.get<Utilisateur>(`${this.apiUrl}/super-admin/me/`).pipe(
+    tap((user) => {
+      localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+      this.currentUser.set(user);
+    })
+  );
+}
 
   /** Récupère ou rafraîchit le profil de l'utilisateur connecté (/auth/me/) */
   getMe() {
@@ -179,7 +193,7 @@ export class AuthService {
   /** Changement de mot de passe depuis l'espace connecté */
   changerMotDePasse(payload: { ancien_password: string; nouveau_password: string }) {
     return this.http.post<{ detail: string }>(
-      `${this.apiUrl}/auth/changer-mot-de-passe/`,
+      `${this.apiUrl}/auth/mot-de-passe/changer/`,
       payload
     );
   }
