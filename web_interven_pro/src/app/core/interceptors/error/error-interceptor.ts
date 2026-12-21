@@ -42,6 +42,14 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         }
       }
 
+      // Écriture refusée parce que l'abonnement est expiré ou suspendu : le message du serveur est déjà
+      // affiché par l'écran concerné ; ici on recharge seulement le profil pour que le bandeau
+      // « lecture seule » apparaisse tout de suite.
+      const detail = String(error.error?.detail ?? '');
+      if (error.status === 403 && /expir|suspend/i.test(detail) && !req.url.includes('/auth/me/')) {
+        authService.rafraichirProfil().subscribe();
+      }
+
       return throwError(() => error);
     })
   );

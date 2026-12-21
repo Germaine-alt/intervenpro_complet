@@ -7,6 +7,7 @@ import { DashboardService } from '../../core/services/dashboard/dashboard.servic
 import { NotificationService } from '../../core/services/notification/notification.service';
 import { RechercheService } from '../../core/services/recherche/recherche.service';
 import { Entreprise } from '../../core/models/auth.model';
+import { AbonnementBanner } from '../../shared/components/abonnement-banner/abonnement-banner';
 import {
   RechercheGroupe,
   RechercheItem,
@@ -15,7 +16,7 @@ import {
 
 @Component({
   selector: 'app-main-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, AbonnementBanner],
   templateUrl: './main-layout.html',
   styleUrl: './main-layout.css',
 })
@@ -97,6 +98,8 @@ export class MainLayout implements OnInit {
         if (document.visibilityState !== 'visible') return;
         this.dashboardService.chargerInfosLayout();
         this.notificationService.chargerNotifications().subscribe({ error: () => {} });
+        // Statut d'abonnement à jour (expiration, paiement confirmé, suspension par le super admin…)
+        this.authService.rafraichirProfil().subscribe();
       });
   }
 

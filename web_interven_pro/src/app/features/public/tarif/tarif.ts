@@ -26,13 +26,13 @@ export class Tarif {
     {
       nom: 'Starter',
       accroche: 'Pour démarrer avec une petite équipe.',
-      prix: null,
+      prix: 10000,
       points: ['Nombre d\'utilisateurs limité', 'Gestion des clients', 'Demandes et interventions'],
     },
     {
       nom: 'Standard',
       accroche: 'Pour organiser et facturer vos interventions.',
-      prix: null,
+      prix: 20000,
       points: [
         'Plus d\'utilisateurs',
         'Tout Starter',
@@ -44,7 +44,7 @@ export class Tarif {
     {
       nom: 'Business',
       accroche: 'Pour piloter toute votre activité.',
-      prix: null,
+      prix: 30000,
       points: [
         'Nombre d\'utilisateurs personnalisable',
         'Tout Standard',

@@ -1,9 +1,11 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { EntrepriseService } from '../../core/services/entreprise/entreprise.service';
 import { DashboardService } from '../../core/services/dashboard/dashboard.service';
 import { ToastService } from '../../core/services/toast/toast.service';
-import { Entreprise, Utilisateur } from '../../core/models/auth.model';
+import { AbonnementService } from '../../core/services/abonnement/abonnement.service';
+import { Entreprise, PlanAbonnement, Utilisateur } from '../../core/models/auth.model';
 
 @Component({
   selector: 'app-settings',
@@ -16,10 +18,14 @@ export class Settings implements OnInit {
   private dashboardService = inject(DashboardService);
   private toastService = inject(ToastService);
   private fb = inject(FormBuilder);
+  private abonnementService = inject(AbonnementService);
+  private route = inject(ActivatedRoute);
 
   activeTab = signal<'entreprise' | 'equipe' | 'abonnement'>('entreprise');
   entreprise = signal<Entreprise | null>(null);
   utilisateurs = signal<Utilisateur[]>([]);
+  plans = signal<PlanAbonnement[]>([]);
+  planEnCours = signal<number | null>(null); // plan dont le paiement est en préparation
 
   isLoading = signal(true);
   isSaving = signal(false);
@@ -66,7 +72,11 @@ export class Settings implements OnInit {
   });
 
   ngOnInit() {
+    if (this.route.snapshot.queryParamMap.get('tab') === 'abonnement') {
+      this.activeTab.set('abonnement');
+    }
     this.chargerDonnees();
+    this.abonnementService.plans().subscribe({ next: (p) => this.plans.set(p) });
   }
 
   chargerDonnees() {
@@ -232,10 +242,21 @@ export class Settings implements OnInit {
     });
   }
 
-  demanderRenouvellement() {
-    this.toastService.info(
-      'Le module de paiement en ligne (FedaPay) sera activé à l’étape finale.',
-      'Abonnement SaaS'
-    );
+  /** Lance le paiement Mobile Money (FedaPay) : redirection vers la page de paiement. */
+  payer(plan: PlanAbonnement) {
+    this.planEnCours.set(plan.id);
+    this.abonnementService.payer(plan.id).subscribe({
+      next: (res) => {
+        window.location.href = res.url_paiement;
+      },
+      error: (err) => {
+        this.planEnCours.set(null);
+        this.toastService.error(err.error?.detail || 'Impossible de lancer le paiement. Réessayez.');
+      },
+    });
+  }
+
+  formatFcfa(montant: number): string {
+    return new Intl.NumberFormat('fr-FR').format(montant) + ' FCFA';
   }
 }

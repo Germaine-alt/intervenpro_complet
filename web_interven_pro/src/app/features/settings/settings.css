@@ -207,7 +207,7 @@
 .muted { color: #94a3b8; font-size: 0.78rem; }
 
 /* ONGLET ABONNEMENT */
-.abo-box { max-width: 600px; }
+.abo-box { max-width: 760px; }
 .abo-status-row {
   display: flex;
   justify-content: space-between;
@@ -229,3 +229,8 @@
 .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
 .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
 .modal-footer { display: flex; justify-content: flex-end; gap: 0.75rem; }
+.abo-plans-titre { margin: 1.25rem 0 0.75rem; font-size: 0.95rem; }
+.abo-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.75rem; }
+.abo-plan { display: flex; flex-direction: column; gap: 0.6rem; padding: 1rem; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; }
+.abo-prix { font-size: 1.1rem; font-weight: 700; color: #0f1f3d; }
+.abo-prix small { font-weight: 400; color: #64748b; font-size: 0.75rem; }

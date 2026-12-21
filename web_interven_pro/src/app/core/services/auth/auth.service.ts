@@ -9,8 +9,27 @@ import {
   InscriptionResponse,
   LoginRequest,
   LoginResponse,
+  StatutEntreprise,
   Utilisateur,
 } from '../../models/auth.model';
+
+export interface EtatAbonnement {
+  statut: StatutEntreprise;
+  /** Date de fin de l'essai ou de l'abonnement (AAAA-MM-JJ), selon le statut. */
+  fin: string | null;
+  /** Jours avant la fin : 0 = dernier jour, négatif = dépassé, null = pas de date. */
+  joursRestants: number | null;
+  lectureSeule: boolean;
+}
+
+/** Nombre de jours entre aujourd'hui et une date AAAA-MM-JJ (comparée à minuit, heure locale). */
+function joursAvant(dateIso: string): number {
+  const [a, m, j] = dateIso.slice(0, 10).split('-').map(Number);
+  const maintenant = new Date();
+  const aujourdhui = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
+  const fin = new Date(a, m - 1, j);
+  return Math.round((fin.getTime() - aujourdhui.getTime()) / 86_400_000);
+}
 
 @Injectable({
   providedIn: 'root',
@@ -34,14 +53,31 @@ export class AuthService {
   isTechnicien = computed(() => this.currentUser()?.role === 'technicien');
   isSuperAdmin = computed(() => this.currentUser()?.role === 'super_admin');
 
-  // Détecte si l'entreprise est en lecture seule (abonnement expiré ou suspendu)
-  isReadOnly = computed(() => {
+  /**
+   * État de l'abonnement de l'entreprise connectée (null pour le super admin).
+   * La lecture seule est aussi déduite des dates : si le profil gardé en mémoire date d'avant
+   * l'expiration, l'écran réagit quand même sans attendre la prochaine réponse du serveur.
+   */
+  abonnement = computed<EtatAbonnement | null>(() => {
     const ent = this.currentUser()?.entreprise;
-    if (ent && typeof ent === 'object') {
-      return Boolean((ent as Entreprise).lecture_seule);
-    }
-    return false;
+    if (!ent || typeof ent !== 'object') return null;
+    const e = ent as Entreprise;
+
+    const fin = e.statut === 'essai' ? e.date_fin_essai : e.statut === 'actif' ? e.date_fin_abonnement : null;
+    const joursRestants = fin ? joursAvant(fin) : null;
+    const dateDepassee = joursRestants !== null && joursRestants < 0;
+
+    return {
+      statut: e.statut,
+      fin,
+      joursRestants,
+      lectureSeule:
+        Boolean(e.lecture_seule) || e.statut === 'expire' || e.statut === 'suspendu' || dateDepassee,
+    };
   });
+
+  // Détecte si l'entreprise est en lecture seule (abonnement expiré ou suspendu)
+  isReadOnly = computed(() => this.abonnement()?.lectureSeule ?? false);
 
   /**
    * 1. Envoie identifiant + password à SimpleJWT (/auth/login/)
@@ -98,6 +134,15 @@ getMeSuperAdmin() {
         this.currentUser.set(user);
       })
     );
+  }
+
+  /**
+   * Recharge le profil (statut, dates et lecture seule de l'abonnement) sans jamais échouer.
+   * À appeler au démarrage de l'application, périodiquement, et après une erreur d'abonnement.
+   */
+  rafraichirProfil() {
+    if (!this.isAuthenticated() || this.isSuperAdmin()) return of(null);
+    return this.getMe().pipe(catchError(() => of(null)));
   }
 
   /** Rafraîchit le token d'accès via /auth/refresh/ */

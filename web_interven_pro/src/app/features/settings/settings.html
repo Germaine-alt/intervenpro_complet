@@ -237,9 +237,28 @@
         </p>
       </div>
 
-      <button type="button" class="btn-dark" (click)="demanderRenouvellement()">
-        Souscrire / Renouveler l'abonnement
-      </button>
+      <h4 class="abo-plans-titre">Choisissez votre offre (paiement par Mobile Money)</h4>
+      <div class="abo-plans">
+        @for (p of plans(); track p.id) {
+          <div class="abo-plan">
+            <strong>{{ p.nom }}</strong>
+            <span class="abo-prix">{{ formatFcfa(p.prix_mensuel) }} <small>/ mois</small></span>
+            <button
+              type="button"
+              class="btn-dark"
+              [disabled]="planEnCours() !== null || entreprise()?.statut === 'suspendu'"
+              (click)="payer(p)"
+            >
+              {{ planEnCours() === p.id ? 'Redirection…' : 'Payer' }}
+            </button>
+          </div>
+        } @empty {
+          <p class="sub-text">Chargement des offres…</p>
+        }
+      </div>
+      @if (entreprise()?.statut === 'suspendu') {
+        <p class="sub-text">Votre compte est suspendu : contactez le support IntervenPro.</p>
+      }
     </div>
   }
 </div>

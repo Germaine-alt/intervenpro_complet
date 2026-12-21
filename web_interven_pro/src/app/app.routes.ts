@@ -220,6 +220,15 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'abonnement/retour',
+        canActivate: [roleGuard],
+        data: { roles: ['gerant'] },
+        loadComponent: () =>
+          import('./features/abonnement/abonnement-retour/abonnement-retour').then(
+            (m) => m.AbonnementRetour
+          ),
+      },
+      {
         path: 'parametres',
         canActivate: [roleGuard],
         data: { roles: ['gerant'] },
