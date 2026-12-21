@@ -22,6 +22,11 @@ from .views_super_admin import (
     SuperAdminEntrepriseActionView, SuperAdminEntrepriseListView, SuperAdminMoiView,
     SuperAdminPaiementListView, SuperAdminPlanListView, SuperAdminTableauDeBordView,
 )
+
+from .views_abonnement import (
+    AbonnementView, FedaPayWebhookView, PayerAbonnementView, PlanPublicListView, VerifierPaiementView,
+)
+
 app_name = "api"
 
 router = DefaultRouter()
@@ -80,6 +85,18 @@ urlpatterns = [
          name="super_admin_entreprise_action"),
     path("super-admin/plans/", SuperAdminPlanListView.as_view(), name="super_admin_plans"),
     path("super-admin/paiements/", SuperAdminPaiementListView.as_view(), name="super_admin_paiements"),
- 
+    
+
+    # Abonnement et paiement FedaPay
+    path("public/plans/", PlanPublicListView.as_view(), name="plans_publics"),
+    path("abonnement/", AbonnementView.as_view(), name="abonnement"),
+    path("abonnement/payer/", PayerAbonnementView.as_view(), name="abonnement_payer"),
+    path("abonnement/verifier/", VerifierPaiementView.as_view(), name="abonnement_verifier"),
+    path("webhooks/fedapay/", FedaPayWebhookView.as_view(), name="webhook_fedapay"),
+
+
+
+
+
     path("", include(router.urls)),
 ]
