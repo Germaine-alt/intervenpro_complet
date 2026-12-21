@@ -2,13 +2,24 @@ class ApiConfig {
   /// Modifiable sans toucher au code :
   ///   flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1   (émulateur Android)
   ///   flutter run --dart-define=API_BASE_URL=http://192.168.1.64:8000/api/v1 (téléphone réel, même Wi-Fi)
+
+  // DEV
+
+  // static const String baseUrl = String.fromEnvironment(
+  //   'API_BASE_URL',
+  //   defaultValue: 'http://192.168.1.64:8000/api/v1',
+  // );
+
+  // static const Duration connectTimeout = Duration(seconds: 15);
+  // static const Duration receiveTimeout = Duration(seconds: 20);
+
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://192.168.1.64:8000/api/v1',
+    defaultValue: 'https://intervenpro-api.onrender.com/api/v1',
   );
 
-  static const Duration connectTimeout = Duration(seconds: 15);
-  static const Duration receiveTimeout = Duration(seconds: 20);
+  static const Duration connectTimeout = Duration(seconds: 60);
+  static const Duration receiveTimeout = Duration(seconds: 60);
 
   // ---------------------------------------------------------------------------
   // Auth (backend_interven_pro/api/urls.py)
